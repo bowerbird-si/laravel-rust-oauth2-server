@@ -1,0 +1,41 @@
+[package]
+name = "laravel-rust-oauth2-server-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+laravel-rust-oauth2-server-core = { path = "../crates/laravel-rust-oauth2-server-core" }
+serde_json = "1"
+
+[[bin]]
+name = "fuzz_bearer_jwt"
+path = "fuzz_targets/fuzz_bearer_jwt.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_defuse_decrypt"
+path = "fuzz_targets/fuzz_defuse_decrypt.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_redirect_uri"
+path = "fuzz_targets/fuzz_redirect_uri.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_http_params"
+path = "fuzz_targets/fuzz_http_params.rs"
+test = false
+doc = false
+bench = false

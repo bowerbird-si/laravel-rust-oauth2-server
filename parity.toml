@@ -32,7 +32,7 @@ count = 125
 source = "self"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-15
 
 # ---------------------------------------------------------------------------
@@ -443,5 +443,9 @@ tests = [
 [[ability]]
 id = "adapter.service_provider_and_config"
 upstream = "Laravel for Rust OAuth2ServerServiceProvider, typed OAuth2ServerConfig, and Axum/Laravel HTTP integration"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server/tests/adapter.rs::config_from_env_and_redacted_debug",
+  "crates/laravel-rust-oauth2-server/tests/adapter.rs::service_provider_and_laravel_middleware_end_to_end",
+]

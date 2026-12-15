@@ -13,6 +13,8 @@ homepage = "https://oss.bowerbird.si/oauth2-server/"
 authors = ["Bowerbird SI"]
 
 [workspace.dependencies]
+laravel-rust = { version = "0.3", default-features = false }
+laravel-rust-oauth2-server-core = { version = "0.1.0", path = "crates/laravel-rust-oauth2-server-core" }
 aes = "0.9"
 base64 = "0.22"
 ctr = "0.10"

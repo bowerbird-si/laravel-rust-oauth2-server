@@ -3,8 +3,8 @@ name = "laravel-rust-oauth2-server"
 description = "Rust port of league/oauth2-server: OAuth 2.0 authorization and resource server for Laravel for Rust. Community package, not affiliated with Laravel."
 documentation = "https://docs.rs/laravel-rust-oauth2-server"
 readme = "README.md"
-keywords = ["laravel", "oauth2-server", "league"]
-categories = ["web-programming"]
+keywords = ["laravel", "oauth2", "oauth2-server", "league", "authentication"]
+categories = ["authentication", "web-programming"]
 include = ["src/**", "examples/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
 version.workspace = true
 edition.workspace = true
@@ -15,6 +15,17 @@ homepage.workspace = true
 authors.workspace = true
 
 [dependencies]
+laravel-rust.workspace = true
+laravel-rust-oauth2-server-core.workspace = true
+serde_json.workspace = true
+url.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+getrandom.workspace = true
+rsa.workspace = true
+pkcs8.workspace = true
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 [lints]
 workspace = true
