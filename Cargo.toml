@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
 members = ["crates/*"]
+exclude = ["fuzz"]
 
 [workspace.package]
 version = "0.1.0"
@@ -12,8 +13,21 @@ homepage = "https://oss.bowerbird.si/oauth2-server/"
 authors = ["Bowerbird SI"]
 
 [workspace.dependencies]
-# The framework, when a crate needs it (add `laravel-rust.workspace = true` to that crate):
-# laravel-rust = { version = "0.3", default-features = false }
+aes = "0.9"
+base64 = "0.22"
+ctr = "0.10"
+getrandom = { version = "0.4", features = ["sys_rng"] }
+hmac = "0.13"
+pkcs8 = { version = "0.11", features = ["pem", "encryption", "std", "getrandom", "3des"] }
+rsa = { version = "0.10", features = ["pkcs1v15", "pkcs5", "getrandom"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = { version = "0.11", features = ["oid"] }
+subtle = "2.6"
+thiserror = "2"
+url = "2"
+zeroize = { version = "1.9", features = ["derive"] }
+
 [workspace.lints.rust]
 unsafe_code = "forbid"
 missing_docs = "deny"

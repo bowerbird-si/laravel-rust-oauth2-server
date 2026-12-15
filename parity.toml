@@ -46,20 +46,37 @@ verified = 2026-12-15
 [[ability]]
 id = "crypto.crypt_key_load"
 upstream = "CryptKey loads RSA/EC PEM private and public keys (plain or passphrase-encrypted) from strings or files"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::crypto_and_defuse_conformance",
+  "crates/laravel-rust-oauth2-server-core/tests/security.rs::jwt_security_rejects_weak_rsa_alg_confusion_duplicate_keys_and_missing_exp",
+  "conformance/fixtures/crypto.json#crypto-cryptkey-load",
+]
 
 [[ability]]
 id = "crypto.defuse_key"
 upstream = "CryptTrait + Defuse\\Crypto\\Key ASCII-safe key format and AES-256-CTR + HMAC-SHA256 v2 encryption/decryption"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::crypto_and_defuse_conformance",
+  "conformance/fixtures/crypto.json#crypto-defuse-key-decrypt-vector",
+  "conformance/fixtures/crypto.json#crypto-defuse-key-roundtrip",
+  "conformance/fixtures/crypto.json#crypto-defuse-tampered-rejected",
+]
 
 [[ability]]
 id = "crypto.defuse_password"
 upstream = "CryptTrait password-based Defuse v2 encryption/decryption (SHA-256 prehash + PBKDF2-HMAC-SHA256 100k)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::crypto_and_defuse_conformance",
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::grants_conformance",
+  "conformance/fixtures/crypto.json#crypto-defuse-password-decrypt-vector",
+  "conformance/fixtures/grants.json#token-authcode-public-s256-password-encryption-success",
+]
 
 # ---------------------------------------------------------------------------
 # Validators: Redirect URI & PKCE (RFC 7636)
@@ -68,26 +85,51 @@ core = true
 [[ability]]
 id = "validator.redirect_uri_exact"
 upstream = "RedirectUriValidator exact string matching against registered single or multiple redirect URIs"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::validators_conformance",
+  "crates/laravel-rust-oauth2-server-core/tests/security.rs::redirect_uri_blocks_control_chars_and_fragments_and_open_redirects",
+  "conformance/fixtures/validators.json#redirect-exact-single-match",
+  "conformance/fixtures/validators.json#redirect-prefix-rejected",
+]
 
 [[ability]]
 id = "validator.redirect_uri_loopback"
 upstream = "RedirectUriValidator RFC 8252 Section 7.3 loopback matching (http://127.0.0.1 and http://[::1] ignoring port)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::validators_conformance",
+  "conformance/fixtures/validators.json#redirect-loopback-ipv4-different-port-allowed",
+  "conformance/fixtures/validators.json#redirect-loopback-ipv6-different-port-allowed",
+  "conformance/fixtures/validators.json#redirect-loopback-https-port-change-rejected",
+]
 
 [[ability]]
 id = "validator.pkce_s256"
 upstream = "S256Verifier RFC 7636 S256 code challenge verification using constant-time comparison"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::validators_conformance",
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::grants_conformance",
+  "conformance/fixtures/validators.json#pkce-s256-rfc7636-valid",
+  "conformance/fixtures/validators.json#pkce-s256-wrong-verifier",
+]
 
 [[ability]]
 id = "validator.pkce_plain"
 upstream = "PlainVerifier RFC 7636 plain code challenge verification (disabled by default in Rust; opt-in via config switch)"
-status = "planned"
+status = "diverged"
 core = true
+reason = "PKCE plain is disabled by default so public clients use S256; call AuthCodeGrant::allow_plain_pkce(true) to enable PHP's default plain verifier."
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::validators_conformance",
+  "crates/laravel-rust-oauth2-server-core/tests/security.rs::pkce_plain_is_rejected_by_default_and_s256_enforced",
+  "conformance/fixtures/validators.json#pkce-plain-valid",
+  "conformance/fixtures/grants.json#token-authcode-public-plain-success",
+]
 
 # ---------------------------------------------------------------------------
 # Access Token JWT & Resource Server
@@ -96,26 +138,46 @@ core = true
 [[ability]]
 id = "resource.access_token_jwt"
 upstream = "AccessTokenTrait::convertToJWT signs RS256 JWTs with aud, jti, iat, nbf, exp, sub, scopes claims"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::crypto_and_defuse_conformance",
+  "conformance/fixtures/crypto.json#crypto-rs256-deterministic-jwt",
+]
 
 [[ability]]
 id = "resource.bearer_token_validator"
 upstream = "BearerTokenValidator validates Authorization Bearer JWT signature, time claims with leeway, and revocation, attaching oauth_* attributes"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::resource_server_and_middleware_conformance",
+  "conformance/fixtures/resource-server.json#resource-valid-user-token",
+  "conformance/fixtures/resource-server.json#resource-revoked-jti",
+]
 
 [[ability]]
 id = "resource.server"
 upstream = "ResourceServer::validateAuthenticatedRequest delegates to BearerTokenValidator or a custom AuthorizationValidator"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::resource_server_and_middleware_conformance",
+  "crates/laravel-rust-oauth2-server-core/tests/security.rs::unique_id_collision_retries_and_succeeds",
+  "conformance/fixtures/resource-server.json#resource-valid-client-credentials-token",
+]
 
 [[ability]]
 id = "resource.jwt_security"
 upstream = "JWT algorithm pinning (RS256), rejecting alg:none, algorithm confusion, weak RSA keys, tampered payloads, and duplicate JSON keys"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::resource_server_and_middleware_conformance",
+  "crates/laravel-rust-oauth2-server-core/tests/security.rs::jwt_security_rejects_weak_rsa_alg_confusion_duplicate_keys_and_missing_exp",
+  "conformance/fixtures/resource-server.json#resource-alg-none-rejected",
+  "conformance/fixtures/resource-server.json#resource-tampered-payload",
+]
 
 # ---------------------------------------------------------------------------
 # Authorization Server & Shared Grant Mechanics
@@ -124,38 +186,67 @@ core = true
 [[ability]]
 id = "server.enable_grant_type"
 upstream = "AuthorizationServer::enableGrantType registers grant types with per-grant access token TTL (default PT1H)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::grants_conformance",
+  "crates/laravel-rust-oauth2-server-core/tests/security.rs::lifetime_bounds_reject_zero_and_oversized_ttls",
+  "conformance/fixtures/grants.json#token-client-credentials-basic-auth",
+]
 
 [[ability]]
 id = "server.default_scope"
 upstream = "AuthorizationServer::setDefaultScope supplies default space-delimited scopes when request omits scope"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::grants_conformance",
+  "conformance/fixtures/grants.json#token-client-credentials-form-body-default-scope",
+  "conformance/fixtures/grants.json#authcode-authorize-confidential-no-pkce-default-redirect",
+]
 
 [[ability]]
 id = "server.revoke_refresh_tokens"
 upstream = "AuthorizationServer::revokeRefreshTokens (default true) controls whether refresh rotation revokes the previous refresh token"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::grants_conformance",
+  "conformance/fixtures/grants.json#token-refresh-rotation-success",
+  "conformance/fixtures/grants.json#token-refresh-no-revoke-old",
+]
 
 [[ability]]
 id = "server.client_authentication"
 upstream = "AbstractGrant::validateClient authenticates clients via HTTP Basic or form body, checks grant support, and emits client.authentication.failed"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::grants_conformance",
+  "conformance/fixtures/grants.json#token-client-credentials-basic-auth",
+  "conformance/fixtures/grants.json#token-client-credentials-wrong-secret-basic-www-auth",
+  "conformance/fixtures/grants.json#authcode-authorize-unauthorized-client-grant",
+]
 
 [[ability]]
 id = "server.scope_validation"
 upstream = "AbstractGrant::validateScopes and ScopeRepository::finalizeScopes validate space-delimited scopes and reject unknown scopes"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::grants_conformance",
+  "conformance/fixtures/grants.json#token-client-credentials-invalid-scope",
+  "conformance/fixtures/grants.json#authcode-authorize-invalid-scope-redirects-with-state",
+]
 
 [[ability]]
 id = "server.unique_id_retry"
 upstream = "AbstractGrant retries random identifier generation up to 10 times on UniqueTokenIdentifierConstraintViolationException"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/security.rs::unique_id_collision_retries_and_succeeds",
+]
 
 # ---------------------------------------------------------------------------
 # Grant Types
@@ -164,50 +255,97 @@ core = false
 [[ability]]
 id = "grant.auth_code_authorize"
 upstream = "AuthCodeGrant::validateAuthorizationRequest and completeAuthorizationRequest with PKCE enforcement and user approval/denial"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::grants_conformance",
+  "conformance/fixtures/grants.json#authcode-authorize-public-s256-approved",
+  "conformance/fixtures/grants.json#authcode-authorize-user-denied",
+  "conformance/fixtures/grants.json#authcode-authorize-public-missing-pkce-rejected",
+]
 
 [[ability]]
 id = "grant.auth_code_token"
 upstream = "AuthCodeGrant::respondToAccessTokenRequest exchanges encrypted auth code with PKCE verification, single-use revocation, and replay protection"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::grants_conformance",
+  "crates/laravel-rust-oauth2-server-core/tests/security.rs::auth_code_replay_revokes_previously_issued_access_and_refresh_tokens",
+  "conformance/fixtures/grants.json#token-authcode-public-s256-success",
+  "conformance/fixtures/grants.json#token-authcode-pkce-downgrade-rejected",
+]
 
 [[ability]]
 id = "grant.client_credentials"
 upstream = "ClientCredentialsGrant::respondToAccessTokenRequest issues access tokens for confidential clients without refresh tokens"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::grants_conformance",
+  "conformance/fixtures/grants.json#token-client-credentials-basic-auth",
+  "conformance/fixtures/grants.json#token-client-credentials-public-client-rejected",
+]
 
 [[ability]]
 id = "grant.refresh_token"
 upstream = "RefreshTokenGrant::respondToAccessTokenRequest rotates access and refresh tokens with scope narrowing and old-token revocation"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::grants_conformance",
+  "conformance/fixtures/grants.json#token-refresh-rotation-success",
+  "conformance/fixtures/grants.json#token-refresh-scope-narrowing",
+  "conformance/fixtures/grants.json#token-refresh-scope-escalation-rejected",
+]
 
 [[ability]]
 id = "grant.password"
 upstream = "PasswordGrant::respondToAccessTokenRequest (legacy, discouraged) exchanges username/password credentials for tokens"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::grants_conformance",
+  "conformance/fixtures/grants.json#token-password-success",
+  "conformance/fixtures/grants.json#token-password-invalid-credentials",
+]
 
 [[ability]]
 id = "grant.implicit"
 upstream = "ImplicitGrant::validateAuthorizationRequest and completeAuthorizationRequest (legacy, discouraged) returns access token in URI fragment"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::grants_conformance",
+  "conformance/fixtures/grants.json#implicit-authorize-approved-fragment",
+  "conformance/fixtures/grants.json#implicit-authorize-denied-fragment",
+  "conformance/fixtures/grants.json#implicit-authorize-custom-query-delimiter",
+]
 
 [[ability]]
 id = "grant.device_code_authorize"
 upstream = "DeviceCodeGrant::respondToDeviceAuthorizationRequest and completeDeviceAuthorizationRequest (RFC 8628)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::grants_conformance",
+  "crates/laravel-rust-oauth2-server-core/tests/security.rs::unique_id_collision_retries_and_succeeds",
+  "conformance/fixtures/grants.json#device-authorize-default",
+  "conformance/fixtures/grants.json#device-authorize-with-interval-and-complete-uri",
+]
 
 [[ability]]
 id = "grant.device_code_token"
 upstream = "DeviceCodeGrant::respondToAccessTokenRequest RFC 8628 polling with authorization_pending, slow_down, expired_token, access_denied, and token issuance"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::grants_conformance",
+  "conformance/fixtures/grants.json#device-token-pending",
+  "conformance/fixtures/grants.json#device-token-slow-down",
+  "conformance/fixtures/grants.json#device-token-expired",
+  "conformance/fixtures/grants.json#device-token-approved-success",
+]
 
 # ---------------------------------------------------------------------------
 # Response Types & Error Handling
@@ -216,26 +354,45 @@ core = true
 [[ability]]
 id = "response.bearer_token"
 upstream = "BearerTokenResponse::generateHttpResponse writes HTTP 200 JSON with Cache-Control: no-store, Pragma: no-cache, and extra_params hook"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::grants_conformance",
+  "crates/laravel-rust-oauth2-server-core/tests/security.rs::unique_id_collision_retries_and_succeeds",
+  "conformance/fixtures/grants.json#token-authcode-public-s256-success",
+]
 
 [[ability]]
 id = "response.redirect"
 upstream = "RedirectResponse::generateHttpResponse writes HTTP 302 Location redirect"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::grants_conformance",
+  "conformance/fixtures/grants.json#authcode-authorize-public-s256-approved",
+]
 
 [[ability]]
 id = "response.device_code"
 upstream = "DeviceCodeResponse::generateHttpResponse writes RFC 8628 JSON with optional interval and verification_uri_complete"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::grants_conformance",
+  "conformance/fixtures/grants.json#device-authorize-with-interval-and-complete-uri",
+]
 
 [[ability]]
 id = "error.oauth_server_exception"
 upstream = "OAuthServerException all 13 factory errors, HTTP status codes, JSON payloads, WWW-Authenticate headers, and query/fragment redirect errors"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::errors_and_responses_conformance",
+  "conformance/fixtures/errors-and-responses.json#err-invalid-client-basic-auth-header",
+  "conformance/fixtures/errors-and-responses.json#err-invalid-scope-html-escaped",
+  "conformance/fixtures/errors-and-responses.json#err-access-denied-redirect-fragment",
+]
 
 # ---------------------------------------------------------------------------
 # Events, Repositories, Middleware & Laravel Adapter
@@ -244,26 +401,44 @@ core = true
 [[ability]]
 id = "events.request_events"
 upstream = "EventEmitter and RequestEvent / RequestAccessTokenEvent / RequestRefreshTokenEvent for all 5 OAuth lifecycle events"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::grants_conformance",
+  "conformance/fixtures/grants.json#token-authcode-public-s256-success",
+  "conformance/fixtures/grants.json#token-refresh-wrong-client",
+  "conformance/fixtures/grants.json#token-password-invalid-credentials",
+]
 
 [[ability]]
 id = "repositories.traits"
 upstream = "Repository interfaces for clients, scopes, access tokens, auth codes, refresh tokens, users, and device codes with no ORM coupling"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::grants_conformance",
+  "crates/laravel-rust-oauth2-server-core/tests/security.rs::unique_id_collision_retries_and_succeeds",
+]
 
 [[ability]]
 id = "middleware.authorization_server"
 upstream = "AuthorizationServerMiddleware invokes AuthorizationServer::respondToAccessTokenRequest and renders OAuthServerException responses"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::resource_server_and_middleware_conformance",
+  "conformance/fixtures/resource-server.json#middleware-authorization-server",
+]
 
 [[ability]]
 id = "middleware.resource_server"
 upstream = "ResourceServerMiddleware invokes ResourceServer::validateAuthenticatedRequest, attaches oauth_* attributes, and renders 401 errors"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::resource_server_and_middleware_conformance",
+  "conformance/fixtures/resource-server.json#resource-valid-user-token",
+]
 
 [[ability]]
 id = "adapter.service_provider_and_config"
