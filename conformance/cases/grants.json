@@ -1,0 +1,637 @@
+{
+  "schema": 1,
+  "authorize_cases": [
+    {
+      "id": "authcode-authorize-public-s256-approved",
+      "grant": "authorization_code",
+      "query": {
+        "response_type": "code",
+        "client_id": "client-public",
+        "redirect_uri": "https://app.example.test/callback",
+        "scope": "read write",
+        "state": "state-123",
+        "code_challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+        "code_challenge_method": "S256"
+      },
+      "approve": true,
+      "user_id": "user-42"
+    },
+    {
+      "id": "authcode-authorize-public-plain-approved",
+      "grant": "authorization_code",
+      "query": {
+        "response_type": "code",
+        "client_id": "client-public",
+        "redirect_uri": "https://app.example.test/callback",
+        "scope": "read",
+        "state": "state-plain",
+        "code_challenge": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
+        "code_challenge_method": "plain"
+      },
+      "approve": true,
+      "user_id": "user-42"
+    },
+    {
+      "id": "authcode-authorize-public-missing-pkce-rejected",
+      "grant": "authorization_code",
+      "query": {
+        "response_type": "code",
+        "client_id": "client-public",
+        "redirect_uri": "https://app.example.test/callback",
+        "scope": "read"
+      }
+    },
+    {
+      "id": "authcode-authorize-public-pkce-disabled-allowed",
+      "grant": "authorization_code",
+      "disable_require_pkce_for_public": true,
+      "query": {
+        "response_type": "code",
+        "client_id": "client-public",
+        "redirect_uri": "https://app.example.test/callback",
+        "scope": "read"
+      },
+      "approve": true,
+      "user_id": "user-42"
+    },
+    {
+      "id": "authcode-authorize-invalid-pkce-method",
+      "grant": "authorization_code",
+      "query": {
+        "response_type": "code",
+        "client_id": "client-public",
+        "redirect_uri": "https://app.example.test/callback",
+        "code_challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+        "code_challenge_method": "RS256"
+      }
+    },
+    {
+      "id": "authcode-authorize-malformed-code-challenge",
+      "grant": "authorization_code",
+      "query": {
+        "response_type": "code",
+        "client_id": "client-public",
+        "redirect_uri": "https://app.example.test/callback",
+        "code_challenge": "too-short",
+        "code_challenge_method": "S256"
+      }
+    },
+    {
+      "id": "authcode-authorize-confidential-no-pkce-default-redirect",
+      "grant": "authorization_code",
+      "default_scope": "read",
+      "query": {
+        "response_type": "code",
+        "client_id": "client-confidential",
+        "state": "state-conf"
+      },
+      "approve": true,
+      "user_id": "user-42"
+    },
+    {
+      "id": "authcode-authorize-user-denied",
+      "grant": "authorization_code",
+      "query": {
+        "response_type": "code",
+        "client_id": "client-confidential",
+        "redirect_uri": "https://app.example.test/callback",
+        "scope": "read",
+        "state": "state-deny"
+      },
+      "approve": false,
+      "user_id": "user-42"
+    },
+    {
+      "id": "authcode-authorize-missing-response-type",
+      "grant": "authorization_code",
+      "query": {
+        "client_id": "client-confidential"
+      }
+    },
+    {
+      "id": "authcode-authorize-unsupported-response-type",
+      "grant": "authorization_code",
+      "query": {
+        "response_type": "unknown",
+        "client_id": "client-confidential"
+      }
+    },
+    {
+      "id": "authcode-authorize-unknown-client",
+      "grant": "authorization_code",
+      "query": {
+        "response_type": "code",
+        "client_id": "client-nonexistent",
+        "redirect_uri": "https://evil.example.test/callback"
+      }
+    },
+    {
+      "id": "authcode-authorize-invalid-redirect-uri-no-redirect",
+      "grant": "authorization_code",
+      "query": {
+        "response_type": "code",
+        "client_id": "client-confidential",
+        "redirect_uri": "https://evil.example.test/callback"
+      }
+    },
+    {
+      "id": "authcode-authorize-multi-redirect-missing-uri-rejected",
+      "grant": "authorization_code",
+      "query": {
+        "response_type": "code",
+        "client_id": "client-multi-redirect"
+      }
+    },
+    {
+      "id": "authcode-authorize-invalid-scope-redirects-with-state",
+      "grant": "authorization_code",
+      "query": {
+        "response_type": "code",
+        "client_id": "client-confidential",
+        "redirect_uri": "https://app.example.test/callback",
+        "scope": "nonexistent",
+        "state": "state-bad-scope"
+      }
+    },
+    {
+      "id": "authcode-authorize-unauthorized-client-grant",
+      "grant": "authorization_code",
+      "query": {
+        "response_type": "code",
+        "client_id": "client-cc-only",
+        "redirect_uri": "https://app.example.test/callback"
+      }
+    },
+    {
+      "id": "implicit-authorize-approved-fragment",
+      "grant": "implicit",
+      "query": {
+        "response_type": "token",
+        "client_id": "client-public",
+        "redirect_uri": "https://app.example.test/callback",
+        "scope": "read",
+        "state": "state-imp"
+      },
+      "approve": true,
+      "user_id": "user-42"
+    },
+    {
+      "id": "implicit-authorize-denied-fragment",
+      "grant": "implicit",
+      "query": {
+        "response_type": "token",
+        "client_id": "client-public",
+        "redirect_uri": "https://app.example.test/callback",
+        "scope": "read",
+        "state": "state-imp-deny"
+      },
+      "approve": false,
+      "user_id": "user-42"
+    },
+    {
+      "id": "implicit-authorize-custom-query-delimiter",
+      "grant": "implicit",
+      "query_delimiter": "?",
+      "query": {
+        "response_type": "token",
+        "client_id": "client-public",
+        "redirect_uri": "https://app.example.test/callback",
+        "scope": "read",
+        "state": "state-imp-q"
+      },
+      "approve": true,
+      "user_id": "user-42"
+    }
+  ],
+  "token_cases": [
+    {
+      "id": "token-unsupported-grant-type",
+      "body": {
+        "grant_type": "nonexistent_grant"
+      }
+    },
+    {
+      "id": "token-client-credentials-basic-auth",
+      "headers": {
+        "Authorization": "Basic Y2xpZW50LWNvbmZpZGVudGlhbDpzZWNyZXQtY29uZmlkZW50aWFs"
+      },
+      "body": {
+        "grant_type": "client_credentials",
+        "scope": "read write"
+      }
+    },
+    {
+      "id": "token-client-credentials-form-body-default-scope",
+      "default_scope": "read",
+      "body": {
+        "grant_type": "client_credentials",
+        "client_id": "client-confidential",
+        "client_secret": "secret-confidential"
+      }
+    },
+    {
+      "id": "token-client-credentials-public-client-rejected",
+      "body": {
+        "grant_type": "client_credentials",
+        "client_id": "client-public"
+      }
+    },
+    {
+      "id": "token-client-credentials-wrong-secret-basic-www-auth",
+      "headers": {
+        "Authorization": "Basic Y2xpZW50LWNvbmZpZGVudGlhbDp3cm9uZy1zZWNyZXQ="
+      },
+      "body": {
+        "grant_type": "client_credentials"
+      }
+    },
+    {
+      "id": "token-client-credentials-missing-secret",
+      "body": {
+        "grant_type": "client_credentials",
+        "client_id": "client-confidential"
+      }
+    },
+    {
+      "id": "token-client-credentials-invalid-scope",
+      "body": {
+        "grant_type": "client_credentials",
+        "client_id": "client-confidential",
+        "client_secret": "secret-confidential",
+        "scope": "unknown"
+      }
+    },
+    {
+      "id": "token-authcode-public-s256-success",
+      "vector_key": "auth_code_valid_s256",
+      "encryption_mode": "key",
+      "body": {
+        "grant_type": "authorization_code",
+        "client_id": "client-public",
+        "redirect_uri": "https://app.example.test/callback",
+        "code_verifier": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+      }
+    },
+    {
+      "id": "token-authcode-public-s256-password-encryption-success",
+      "vector_key": "auth_code_valid_s256",
+      "encryption_mode": "password",
+      "body": {
+        "grant_type": "authorization_code",
+        "client_id": "client-public",
+        "redirect_uri": "https://app.example.test/callback",
+        "code_verifier": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+      }
+    },
+    {
+      "id": "token-authcode-public-plain-success",
+      "vector_key": "auth_code_valid_plain",
+      "encryption_mode": "key",
+      "body": {
+        "grant_type": "authorization_code",
+        "client_id": "client-public",
+        "redirect_uri": "https://app.example.test/callback",
+        "code_verifier": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+      }
+    },
+    {
+      "id": "token-authcode-public-missing-verifier",
+      "vector_key": "auth_code_valid_s256",
+      "encryption_mode": "key",
+      "body": {
+        "grant_type": "authorization_code",
+        "client_id": "client-public",
+        "redirect_uri": "https://app.example.test/callback"
+      }
+    },
+    {
+      "id": "token-authcode-public-malformed-verifier",
+      "vector_key": "auth_code_valid_s256",
+      "encryption_mode": "key",
+      "body": {
+        "grant_type": "authorization_code",
+        "client_id": "client-public",
+        "redirect_uri": "https://app.example.test/callback",
+        "code_verifier": "short"
+      }
+    },
+    {
+      "id": "token-authcode-public-wrong-verifier",
+      "vector_key": "auth_code_valid_s256",
+      "encryption_mode": "key",
+      "body": {
+        "grant_type": "authorization_code",
+        "client_id": "client-public",
+        "redirect_uri": "https://app.example.test/callback",
+        "code_verifier": "wrong_verifier_with_valid_length_12345678901234567890"
+      }
+    },
+    {
+      "id": "token-authcode-pkce-downgrade-rejected",
+      "vector_key": "auth_code_valid_confidential_no_pkce",
+      "encryption_mode": "key",
+      "body": {
+        "grant_type": "authorization_code",
+        "client_id": "client-confidential",
+        "client_secret": "secret-confidential",
+        "redirect_uri": "https://app.example.test/callback",
+        "code_verifier": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+      }
+    },
+    {
+      "id": "token-authcode-confidential-success",
+      "vector_key": "auth_code_valid_confidential_no_pkce",
+      "encryption_mode": "key",
+      "body": {
+        "grant_type": "authorization_code",
+        "client_id": "client-confidential",
+        "client_secret": "secret-confidential",
+        "redirect_uri": "https://app.example.test/callback"
+      }
+    },
+    {
+      "id": "token-authcode-expired",
+      "vector_key": "auth_code_expired",
+      "encryption_mode": "key",
+      "body": {
+        "grant_type": "authorization_code",
+        "client_id": "client-confidential",
+        "client_secret": "secret-confidential",
+        "redirect_uri": "https://app.example.test/callback"
+      }
+    },
+    {
+      "id": "token-authcode-revoked",
+      "vector_key": "auth_code_revoked",
+      "encryption_mode": "key",
+      "revoked_auth_codes": ["authcode-revoked-001"],
+      "body": {
+        "grant_type": "authorization_code",
+        "client_id": "client-confidential",
+        "client_secret": "secret-confidential",
+        "redirect_uri": "https://app.example.test/callback"
+      }
+    },
+    {
+      "id": "token-authcode-wrong-client",
+      "vector_key": "auth_code_valid_s256",
+      "encryption_mode": "key",
+      "body": {
+        "grant_type": "authorization_code",
+        "client_id": "client-confidential",
+        "client_secret": "secret-confidential",
+        "redirect_uri": "https://app.example.test/callback"
+      }
+    },
+    {
+      "id": "token-authcode-wrong-redirect-uri",
+      "vector_key": "auth_code_valid_confidential_no_pkce",
+      "encryption_mode": "key",
+      "body": {
+        "grant_type": "authorization_code",
+        "client_id": "client-confidential",
+        "client_secret": "secret-confidential",
+        "redirect_uri": "https://other.example.test/callback"
+      }
+    },
+    {
+      "id": "token-authcode-missing-redirect-uri",
+      "vector_key": "auth_code_valid_confidential_no_pkce",
+      "encryption_mode": "key",
+      "body": {
+        "grant_type": "authorization_code",
+        "client_id": "client-confidential",
+        "client_secret": "secret-confidential"
+      }
+    },
+    {
+      "id": "token-authcode-corrupted-ciphertext",
+      "body": {
+        "grant_type": "authorization_code",
+        "client_id": "client-confidential",
+        "client_secret": "secret-confidential",
+        "code": "not-valid-hex-ciphertext"
+      }
+    },
+    {
+      "id": "token-refresh-rotation-success",
+      "vector_key": "refresh_token_valid",
+      "encryption_mode": "key",
+      "revoke_refresh_tokens": true,
+      "body": {
+        "grant_type": "refresh_token",
+        "client_id": "client-confidential",
+        "client_secret": "secret-confidential"
+      }
+    },
+    {
+      "id": "token-refresh-no-revoke-old",
+      "vector_key": "refresh_token_valid",
+      "encryption_mode": "key",
+      "revoke_refresh_tokens": false,
+      "body": {
+        "grant_type": "refresh_token",
+        "client_id": "client-confidential",
+        "client_secret": "secret-confidential"
+      }
+    },
+    {
+      "id": "token-refresh-scope-narrowing",
+      "vector_key": "refresh_token_valid",
+      "encryption_mode": "key",
+      "body": {
+        "grant_type": "refresh_token",
+        "client_id": "client-confidential",
+        "client_secret": "secret-confidential",
+        "scope": "read"
+      }
+    },
+    {
+      "id": "token-refresh-scope-escalation-rejected",
+      "vector_key": "refresh_token_valid",
+      "encryption_mode": "key",
+      "body": {
+        "grant_type": "refresh_token",
+        "client_id": "client-confidential",
+        "client_secret": "secret-confidential",
+        "scope": "read admin"
+      }
+    },
+    {
+      "id": "token-refresh-expired",
+      "vector_key": "refresh_token_expired",
+      "encryption_mode": "key",
+      "body": {
+        "grant_type": "refresh_token",
+        "client_id": "client-confidential",
+        "client_secret": "secret-confidential"
+      }
+    },
+    {
+      "id": "token-refresh-revoked",
+      "vector_key": "refresh_token_revoked",
+      "encryption_mode": "key",
+      "revoked_refresh_tokens": ["refresh-revoked-001"],
+      "body": {
+        "grant_type": "refresh_token",
+        "client_id": "client-confidential",
+        "client_secret": "secret-confidential"
+      }
+    },
+    {
+      "id": "token-refresh-wrong-client",
+      "vector_key": "refresh_token_other_client",
+      "encryption_mode": "key",
+      "body": {
+        "grant_type": "refresh_token",
+        "client_id": "client-confidential",
+        "client_secret": "secret-confidential"
+      }
+    },
+    {
+      "id": "token-refresh-corrupted",
+      "body": {
+        "grant_type": "refresh_token",
+        "client_id": "client-confidential",
+        "client_secret": "secret-confidential",
+        "refresh_token": "corrupted-refresh-token"
+      }
+    },
+    {
+      "id": "token-password-success",
+      "body": {
+        "grant_type": "password",
+        "client_id": "client-confidential",
+        "client_secret": "secret-confidential",
+        "username": "jane@example.test",
+        "password": "synthetic-user-password",
+        "scope": "read"
+      }
+    },
+    {
+      "id": "token-password-invalid-credentials",
+      "body": {
+        "grant_type": "password",
+        "client_id": "client-confidential",
+        "client_secret": "secret-confidential",
+        "username": "jane@example.test",
+        "password": "wrong-password"
+      }
+    },
+    {
+      "id": "token-password-missing-username",
+      "body": {
+        "grant_type": "password",
+        "client_id": "client-confidential",
+        "client_secret": "secret-confidential",
+        "password": "synthetic-user-password"
+      }
+    },
+    {
+      "id": "token-password-missing-password",
+      "body": {
+        "grant_type": "password",
+        "client_id": "client-confidential",
+        "client_secret": "secret-confidential",
+        "username": "jane@example.test"
+      }
+    }
+  ],
+  "device_code_cases": [
+    {
+      "id": "device-authorize-default",
+      "action": "authorize",
+      "include_interval": false,
+      "include_verification_uri_complete": false,
+      "body": {
+        "client_id": "client-public",
+        "scope": "read"
+      }
+    },
+    {
+      "id": "device-authorize-with-interval-and-complete-uri",
+      "action": "authorize",
+      "include_interval": true,
+      "include_verification_uri_complete": true,
+      "body": {
+        "client_id": "client-public",
+        "scope": "read write"
+      }
+    },
+    {
+      "id": "device-authorize-missing-client-id",
+      "action": "authorize",
+      "body": {}
+    },
+    {
+      "id": "device-token-pending",
+      "action": "token",
+      "device_state": "pending",
+      "body": {
+        "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
+        "client_id": "client-public",
+        "device_code": "device-code-pending-001"
+      }
+    },
+    {
+      "id": "device-token-slow-down",
+      "action": "token",
+      "device_state": "polled_just_now",
+      "body": {
+        "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
+        "client_id": "client-public",
+        "device_code": "device-code-slowdown-001"
+      }
+    },
+    {
+      "id": "device-token-expired",
+      "action": "token",
+      "device_state": "expired",
+      "body": {
+        "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
+        "client_id": "client-public",
+        "device_code": "device-code-expired-001"
+      }
+    },
+    {
+      "id": "device-token-revoked",
+      "action": "token",
+      "device_state": "revoked",
+      "body": {
+        "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
+        "client_id": "client-public",
+        "device_code": "device-code-revoked-001"
+      }
+    },
+    {
+      "id": "device-token-wrong-client",
+      "action": "token",
+      "device_state": "approved_other_client",
+      "body": {
+        "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
+        "client_id": "client-public",
+        "device_code": "device-code-other-001"
+      }
+    },
+    {
+      "id": "device-token-denied",
+      "action": "token",
+      "device_state": "denied",
+      "body": {
+        "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
+        "client_id": "client-public",
+        "device_code": "device-code-denied-001"
+      }
+    },
+    {
+      "id": "device-token-approved-success",
+      "action": "token",
+      "device_state": "approved",
+      "body": {
+        "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
+        "client_id": "client-public",
+        "device_code": "device-code-approved-001"
+      }
+    }
+  ]
+}

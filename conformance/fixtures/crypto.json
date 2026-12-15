@@ -1,0 +1,59 @@
+{
+    "schema": 1,
+    "cases": [
+        {
+            "id": "crypto-defuse-key-decrypt-vector",
+            "key_ascii": "def0000054de447ca54df432c515ecd8e916d48ecba09e5a60ce2596980a0b3e55d66c897be1d994873eac48fff642e7022f85bb59170bf58e3d92a6100544507aac18e5",
+            "ciphertext": "def50200d09be2adcbb8b8b4afc408de037616de579f79166d447433273ecf71db25b95142c879e7f810dcede1d645023e20fc063f0be236ca3bae26a4e98807bf661475a86b3f8ebaeab41f312ca73ee9e540a6387e4e4fde908fe2a441d5a9f99e7835dc1ef1d98e62ad4371",
+            "decrypted_plaintext": "{\"hello\":\"oauth2-server\"}",
+            "header_hex": "def50200"
+        },
+        {
+            "id": "crypto-defuse-password-decrypt-vector",
+            "password": "synthetic-defuse-password-oauth2-server",
+            "ciphertext": "def5020039ac19aa36088223415dc03076fa5cc4a8845ba2b7bf0d29df35017200d29055c2d4980e1de0eceba5945b6bfbef07d25dff8839febcc93c201ad98c411adb1875bff50923a675c016b9f7c3b45ee8e3e74dc91f93946d1757cc9092529342abe1882d61f787c82596ec63c6c2c88ffd579b",
+            "decrypted_plaintext": "{\"hello\":\"oauth2-server-password\"}",
+            "header_hex": "def50200"
+        },
+        {
+            "id": "crypto-defuse-key-roundtrip",
+            "header_hex": "def50200",
+            "hex_length": 204,
+            "decrypted": "{\"roundtrip\":true}"
+        },
+        {
+            "id": "crypto-defuse-tampered-rejected",
+            "rejected": true
+        },
+        {
+            "id": "crypto-cryptkey-load",
+            "plain_private_loaded": true,
+            "encrypted_private_loaded": true,
+            "public_loaded": true,
+            "invalid_rejected": true
+        },
+        {
+            "id": "crypto-rs256-deterministic-jwt",
+            "jwt": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiJjbGllbnQtY29uZmlkZW50aWFsIiwianRpIjoianRpLXVzZXItMDAxIiwiaWF0IjoxNzY3MjI1NjAwLCJuYmYiOjE3NjcyMjU2MDAsImV4cCI6NDA3MDkwODgwMCwic3ViIjoidXNlci00MiIsInNjb3BlcyI6WyJyZWFkIiwid3JpdGUiXX0.TA-iFGipiZN5nfg1-bRYft8xGiG6Vgps-klBrsncMfiHkQQkJhZn99J3HnQLCfszPLtsJpw2VBIoxPBDZreTINDWRJci9lPABBEYuBo6qoZIYOoUjAQ8a2JuKw6ou9GsNMb2KC97Y-F3ZpH9yfsPAIkrumIr1RrySxqVeMqpguaTef19OFe7RyOdfXnq0JMor9SPU9fEHt4aK1qANSkmHtlpfZ8BNgd6Vt8eVjXFFSrqX0-xx01jQWhl0EPQ0DmSm_eZr8wucuyNWhBaB6t2PEeUU6oyKguBLzLqRJCqdU-bwBc0XMA7zf1g4SnmkfBpwwaiLolLiNt-rvxqZsEuhw",
+            "decoded": {
+                "segment_count": 3,
+                "header": {
+                    "typ": "JWT",
+                    "alg": "RS256"
+                },
+                "claims": {
+                    "aud": "client-confidential",
+                    "jti": "jti-user-001",
+                    "iat": 1767225600,
+                    "nbf": 1767225600,
+                    "exp": 4070908800,
+                    "sub": "user-42",
+                    "scopes": [
+                        "read",
+                        "write"
+                    ]
+                }
+            }
+        }
+    ]
+}

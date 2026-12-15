@@ -5,17 +5,22 @@ schema = 1
 [upstream]
 package = "league/oauth2-server"
 version = "9.5.0"
-commit = "afdb62ecc19bb13a855223465953ed4017a2d078"     # the full commit SHA of that release
+commit = "afdb62ecc19bb13a855223465953ed4017a2d078"
 license = "MIT"
 url = "https://github.com/thephpleague/oauth2-server"
 
 [environment]
 # The normative PHP environment, pinned by digest. Fixtures generated elsewhere are not committed.
-image = "dunglas/frankenphp:1.13.1-php8.4-bookworm@sha256:433c1d21d37e256069cd65fbb475cc0d2f75240e49a20584712bbe155b033814"
-php = "8.4"
+image = "dunglas/frankenphp:1.13.1-php8.5-bookworm@sha256:0e36938ef0ec00d872c1cbadecf3fdcea15e445b9d86e0f2fc8ab07ed17686de"
+php = "8.5"
 
 [environment.packages]
+"defuse/php-encryption" = "v2.4.0"
+"laminas/laminas-diactoros" = "3.10.1"
+"lcobucci/jwt" = "5.7.0"
+"league/event" = "3.0.3"
 "league/oauth2-server" = "9.5.0"
+"league/uri" = "7.10.1"
 
 [regenerate]
 setup = "install-php-extensions @composer >/dev/null"
@@ -23,19 +28,245 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 0
+count = 125
 source = "self"
 
 [parity]
 level = "partial"
 verified = 2026-12-15
 
-# One row per upstream ability, all `planned` at first. Mark at least one row core = true.
-# A covered ability names specific tests or cases, for example:
-# tests = ["tests/limit.rs::multibyte_ellipsis", "conformance/cases/str.json#limit-multibyte"]
-# See the php-parity skill.
+# ---------------------------------------------------------------------------
+# Cryptography: Keys & Defuse v2 Encrypted Payloads
+# Decision: Read and write the defuse/php-encryption 2.4 v2 wire format
+# (0xDEF50200, AES-256-CTR + HMAC-SHA256 + HKDF-SHA256, Key and Password
+# modes) in pure Rust so PHP-issued auth codes and refresh tokens migrate
+# cleanly without invalidating active sessions. See design/decisions/0001-defuse-encryption.md.
+# ---------------------------------------------------------------------------
+
 [[ability]]
-id = "example"
-upstream = "Replace with the first ability of league/oauth2-server"
+id = "crypto.crypt_key_load"
+upstream = "CryptKey loads RSA/EC PEM private and public keys (plain or passphrase-encrypted) from strings or files"
+status = "planned"
+core = true
+
+[[ability]]
+id = "crypto.defuse_key"
+upstream = "CryptTrait + Defuse\\Crypto\\Key ASCII-safe key format and AES-256-CTR + HMAC-SHA256 v2 encryption/decryption"
+status = "planned"
+core = true
+
+[[ability]]
+id = "crypto.defuse_password"
+upstream = "CryptTrait password-based Defuse v2 encryption/decryption (SHA-256 prehash + PBKDF2-HMAC-SHA256 100k)"
+status = "planned"
+core = true
+
+# ---------------------------------------------------------------------------
+# Validators: Redirect URI & PKCE (RFC 7636)
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "validator.redirect_uri_exact"
+upstream = "RedirectUriValidator exact string matching against registered single or multiple redirect URIs"
+status = "planned"
+core = true
+
+[[ability]]
+id = "validator.redirect_uri_loopback"
+upstream = "RedirectUriValidator RFC 8252 Section 7.3 loopback matching (http://127.0.0.1 and http://[::1] ignoring port)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "validator.pkce_s256"
+upstream = "S256Verifier RFC 7636 S256 code challenge verification using constant-time comparison"
+status = "planned"
+core = true
+
+[[ability]]
+id = "validator.pkce_plain"
+upstream = "PlainVerifier RFC 7636 plain code challenge verification (disabled by default in Rust; opt-in via config switch)"
+status = "planned"
+core = true
+
+# ---------------------------------------------------------------------------
+# Access Token JWT & Resource Server
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "resource.access_token_jwt"
+upstream = "AccessTokenTrait::convertToJWT signs RS256 JWTs with aud, jti, iat, nbf, exp, sub, scopes claims"
+status = "planned"
+core = true
+
+[[ability]]
+id = "resource.bearer_token_validator"
+upstream = "BearerTokenValidator validates Authorization Bearer JWT signature, time claims with leeway, and revocation, attaching oauth_* attributes"
+status = "planned"
+core = true
+
+[[ability]]
+id = "resource.server"
+upstream = "ResourceServer::validateAuthenticatedRequest delegates to BearerTokenValidator or a custom AuthorizationValidator"
+status = "planned"
+core = true
+
+[[ability]]
+id = "resource.jwt_security"
+upstream = "JWT algorithm pinning (RS256), rejecting alg:none, algorithm confusion, weak RSA keys, tampered payloads, and duplicate JSON keys"
+status = "planned"
+core = true
+
+# ---------------------------------------------------------------------------
+# Authorization Server & Shared Grant Mechanics
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "server.enable_grant_type"
+upstream = "AuthorizationServer::enableGrantType registers grant types with per-grant access token TTL (default PT1H)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "server.default_scope"
+upstream = "AuthorizationServer::setDefaultScope supplies default space-delimited scopes when request omits scope"
+status = "planned"
+core = true
+
+[[ability]]
+id = "server.revoke_refresh_tokens"
+upstream = "AuthorizationServer::revokeRefreshTokens (default true) controls whether refresh rotation revokes the previous refresh token"
+status = "planned"
+core = true
+
+[[ability]]
+id = "server.client_authentication"
+upstream = "AbstractGrant::validateClient authenticates clients via HTTP Basic or form body, checks grant support, and emits client.authentication.failed"
+status = "planned"
+core = true
+
+[[ability]]
+id = "server.scope_validation"
+upstream = "AbstractGrant::validateScopes and ScopeRepository::finalizeScopes validate space-delimited scopes and reject unknown scopes"
+status = "planned"
+core = true
+
+[[ability]]
+id = "server.unique_id_retry"
+upstream = "AbstractGrant retries random identifier generation up to 10 times on UniqueTokenIdentifierConstraintViolationException"
+status = "planned"
+core = false
+
+# ---------------------------------------------------------------------------
+# Grant Types
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "grant.auth_code_authorize"
+upstream = "AuthCodeGrant::validateAuthorizationRequest and completeAuthorizationRequest with PKCE enforcement and user approval/denial"
+status = "planned"
+core = true
+
+[[ability]]
+id = "grant.auth_code_token"
+upstream = "AuthCodeGrant::respondToAccessTokenRequest exchanges encrypted auth code with PKCE verification, single-use revocation, and replay protection"
+status = "planned"
+core = true
+
+[[ability]]
+id = "grant.client_credentials"
+upstream = "ClientCredentialsGrant::respondToAccessTokenRequest issues access tokens for confidential clients without refresh tokens"
+status = "planned"
+core = true
+
+[[ability]]
+id = "grant.refresh_token"
+upstream = "RefreshTokenGrant::respondToAccessTokenRequest rotates access and refresh tokens with scope narrowing and old-token revocation"
+status = "planned"
+core = true
+
+[[ability]]
+id = "grant.password"
+upstream = "PasswordGrant::respondToAccessTokenRequest (legacy, discouraged) exchanges username/password credentials for tokens"
+status = "planned"
+core = false
+
+[[ability]]
+id = "grant.implicit"
+upstream = "ImplicitGrant::validateAuthorizationRequest and completeAuthorizationRequest (legacy, discouraged) returns access token in URI fragment"
+status = "planned"
+core = false
+
+[[ability]]
+id = "grant.device_code_authorize"
+upstream = "DeviceCodeGrant::respondToDeviceAuthorizationRequest and completeDeviceAuthorizationRequest (RFC 8628)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "grant.device_code_token"
+upstream = "DeviceCodeGrant::respondToAccessTokenRequest RFC 8628 polling with authorization_pending, slow_down, expired_token, access_denied, and token issuance"
+status = "planned"
+core = true
+
+# ---------------------------------------------------------------------------
+# Response Types & Error Handling
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "response.bearer_token"
+upstream = "BearerTokenResponse::generateHttpResponse writes HTTP 200 JSON with Cache-Control: no-store, Pragma: no-cache, and extra_params hook"
+status = "planned"
+core = true
+
+[[ability]]
+id = "response.redirect"
+upstream = "RedirectResponse::generateHttpResponse writes HTTP 302 Location redirect"
+status = "planned"
+core = true
+
+[[ability]]
+id = "response.device_code"
+upstream = "DeviceCodeResponse::generateHttpResponse writes RFC 8628 JSON with optional interval and verification_uri_complete"
+status = "planned"
+core = true
+
+[[ability]]
+id = "error.oauth_server_exception"
+upstream = "OAuthServerException all 13 factory errors, HTTP status codes, JSON payloads, WWW-Authenticate headers, and query/fragment redirect errors"
+status = "planned"
+core = true
+
+# ---------------------------------------------------------------------------
+# Events, Repositories, Middleware & Laravel Adapter
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "events.request_events"
+upstream = "EventEmitter and RequestEvent / RequestAccessTokenEvent / RequestRefreshTokenEvent for all 5 OAuth lifecycle events"
+status = "planned"
+core = true
+
+[[ability]]
+id = "repositories.traits"
+upstream = "Repository interfaces for clients, scopes, access tokens, auth codes, refresh tokens, users, and device codes with no ORM coupling"
+status = "planned"
+core = true
+
+[[ability]]
+id = "middleware.authorization_server"
+upstream = "AuthorizationServerMiddleware invokes AuthorizationServer::respondToAccessTokenRequest and renders OAuthServerException responses"
+status = "planned"
+core = true
+
+[[ability]]
+id = "middleware.resource_server"
+upstream = "ResourceServerMiddleware invokes ResourceServer::validateAuthenticatedRequest, attaches oauth_* attributes, and renders 401 errors"
+status = "planned"
+core = true
+
+[[ability]]
+id = "adapter.service_provider_and_config"
+upstream = "Laravel for Rust OAuth2ServerServiceProvider, typed OAuth2ServerConfig, and Axum/Laravel HTTP integration"
 status = "planned"
 core = true

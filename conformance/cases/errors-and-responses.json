@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "exception_cases": [
+    {
+      "id": "err-unsupported-grant-type",
+      "factory": "unsupportedGrantType"
+    },
+    {
+      "id": "err-invalid-request-default-hint",
+      "factory": "invalidRequest",
+      "args": ["grant_type"]
+    },
+    {
+      "id": "err-invalid-request-custom-hint",
+      "factory": "invalidRequest",
+      "args": ["code_verifier", "Code Verifier must follow the specifications of RFC-7636."]
+    },
+    {
+      "id": "err-invalid-client-no-auth-header",
+      "factory": "invalidClient",
+      "auth_header": null
+    },
+    {
+      "id": "err-invalid-client-empty-auth-header",
+      "factory": "invalidClient",
+      "auth_header": ""
+    },
+    {
+      "id": "err-invalid-client-basic-auth-header",
+      "factory": "invalidClient",
+      "auth_header": "Basic Y2xpZW50OnNlY3JldA=="
+    },
+    {
+      "id": "err-invalid-client-bearer-auth-header",
+      "factory": "invalidClient",
+      "auth_header": "Bearer some-token"
+    },
+    {
+      "id": "err-invalid-scope-empty",
+      "factory": "invalidScope",
+      "args": [""]
+    },
+    {
+      "id": "err-invalid-scope-named",
+      "factory": "invalidScope",
+      "args": ["admin"]
+    },
+    {
+      "id": "err-invalid-scope-html-escaped",
+      "factory": "invalidScope",
+      "args": ["<script>"]
+    },
+    {
+      "id": "err-invalid-scope-redirect-query",
+      "factory": "invalidScope",
+      "args": ["unknown", "https://app.example.test/callback?state=xyz"],
+      "use_fragment": false
+    },
+    {
+      "id": "err-invalid-scope-redirect-fragment",
+      "factory": "invalidScope",
+      "args": ["unknown", "https://app.example.test/callback#state=xyz"],
+      "use_fragment": true
+    },
+    {
+      "id": "err-invalid-credentials",
+      "factory": "invalidCredentials"
+    },
+    {
+      "id": "err-server-error",
+      "factory": "serverError",
+      "args": ["synthetic failure"]
+    },
+    {
+      "id": "err-invalid-refresh-token",
+      "factory": "invalidRefreshToken",
+      "args": ["Token has expired"]
+    },
+    {
+      "id": "err-access-denied-json",
+      "factory": "accessDenied",
+      "args": ["Missing \"Authorization\" header"]
+    },
+    {
+      "id": "err-access-denied-redirect-query",
+      "factory": "accessDenied",
+      "args": ["The user denied the request", "https://app.example.test/callback?state=abc"],
+      "use_fragment": false
+    },
+    {
+      "id": "err-access-denied-redirect-fragment",
+      "factory": "accessDenied",
+      "args": ["The user denied the request", "https://app.example.test/callback#state=abc"],
+      "use_fragment": true
+    },
+    {
+      "id": "err-invalid-grant",
+      "factory": "invalidGrant",
+      "args": ["Authorization code has expired"]
+    },
+    {
+      "id": "err-expired-token",
+      "factory": "expiredToken",
+      "args": ["device_code"]
+    },
+    {
+      "id": "err-authorization-pending",
+      "factory": "authorizationPending",
+      "args": [""]
+    },
+    {
+      "id": "err-slow-down",
+      "factory": "slowDown",
+      "args": [""]
+    },
+    {
+      "id": "err-unauthorized-client",
+      "factory": "unauthorizedClient",
+      "args": [null]
+    }
+  ]
+}

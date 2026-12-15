@@ -1,0 +1,161 @@
+{
+    "note": "Synthetic test-only cryptographic keys and vectors for conformance testing. Never use in production.",
+    "rsa2048_private_pem": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDgLfzXRSwDL8Jr\nirvrnbIPoWEojZDMnlEF2l1m+UEprMrMhNMmuTvlm36mA9Y2RiXgqtYss/EYdALn\nPj0YfvNjNVwg96OFbHzfNlsf4+TL7TX3WYL1Jf/LbVc8bHNOUJLoU29ZPfTxDHRz\n7QCYQsMc3QU7OuMZyCqTH7lN6QA9Rq7w3CXdUHAK5t6wWWLq9GZFvJIk0IrTAmEv\nNJ6Jf1npsslNHpvFbLDlC8ULYpnqAZ3pDC9Y9PiCM/vDZjDaZTRInJ5dHBayD8ad\nUCwH0I+tccdqHFvyHHTduLDilPj+J1YiS9irkhOVPLXyaW+kg76FjZG4RmeuHmEX\nQ/e0J/4nAgMBAAECggEAEKgqGL6pggUa742r39pkQBgQFYjLQQDkaUhr1zpe9p9B\npEecPszVn/5ZPzGayYaVyuc2qbSnDdeU3aS4umi4Yd81nLd5vXCtqJIr3Cc9OU/D\nSkEq41cy9eUGbdVrDd8bw0prxBg/6mcwAesSt72CLNNZT6jU9fXy/+KEDL9qxqKl\nwbzQikDXCTqG7S2x8rTimE4nO5PVM8JwK/ljlPbYL2+AzkdWIzBHgph3hDMSdQ6A\nJuz7yKCKwJGeZjPxUhkuPwOzB92VZueLudxEckrUSQEM++PLCyNs9GC+S+6e0x2a\nzZGRTLgEnzBbw5eShGFe/jExHvIqAnHhK4U7pWzImQKBgQD1WZ30vyqrmg1eYblX\nrLGusq8GoGCn/cwedzzRvbVukGncX+4Cn0Jnl1BOCYj4erCbe66HO8T4wdGeG5ak\nzJk2Ipt2d6gGQsb2Rbvm6+Ilgbscikp1ctqkpRVIKzQ76xlPzwM0S2hM3EMqYiyH\njgMAs4A3YGSVHw/Ust0Nd4K/uQKBgQDp6R7KrWmznTeY37ELWoAodou3UvaWY1wQ\nR7/i9oHp95iPQSPamZ4yi+ZpER4ftNGrNsM3DURt/Uu8N0MZccn6FxOvZcakFYvq\nUVLNMF4MLjgnPJ8XyX2VPuJNbBKaVo+lRJ94zfg8Q1HDgLYh10O2Py6kEYaPQsET\nzAbbYIDc3wKBgHjCmFV7tkPqOkRHM1OtA3OqLS3EyG5HJC2moL/XcTKvT/uRF/Qg\ncS3Ns1AFr24l7UFKOhgD2ipaM5NvntEUhyC3He/Ma15Rhd53akn5tkChvvgINSfj\n1SwOuQ/he/818ypuCPS3XOnfzAtTcPlzc5TnxOb8weUH+eHF+7mCJk+5AoGBAK5+\nxAO6nhHqBOG8bhzkJJsK5GucLmw+Lx3OCK3N61iY5mxn0dFvq/5VM0vKA0jv4UHy\nlmrpMNVEkk0UhK/knSI+OOct66PYlwn0JOsBXAeGK0nKBXz/SPofcT8EklQkowBN\nUxIRxU9fgQ1xZW2VYuP/+lFW6aTRzatxFuRs93TNAoGAIjUFo0VZeFLkVx+Vu67P\n6JndQQSPZ6Sx07r/qS3xmmz5C2fbzt9LkVFCdvPzVQPBcXct5P+EPGXN1U6OXk7y\nTK3sBY/g6NgucZldeB6tKNBgjjIJgP/6PeCbySQJAjP2EuHNv1eY8pT/PBD9nYeu\nJN39XztiL/So2a6NxSX1+nw=\n-----END PRIVATE KEY-----\n",
+    "rsa2048_public_pem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4C3810UsAy/Ca4q7652y\nD6FhKI2QzJ5RBdpdZvlBKazKzITTJrk75Zt+pgPWNkYl4KrWLLPxGHQC5z49GH7z\nYzVcIPejhWx83zZbH+Pky+0191mC9SX/y21XPGxzTlCS6FNvWT308Qx0c+0AmELD\nHN0FOzrjGcgqkx+5TekAPUau8Nwl3VBwCubesFli6vRmRbySJNCK0wJhLzSeiX9Z\n6bLJTR6bxWyw5QvFC2KZ6gGd6QwvWPT4gjP7w2Yw2mU0SJyeXRwWsg/GnVAsB9CP\nrXHHahxb8hx03biw4pT4/idWIkvYq5ITlTy18mlvpIO+hY2RuEZnrh5hF0P3tCf+\nJwIDAQAB\n-----END PUBLIC KEY-----\n",
+    "rsa2048_encrypted_private_pem": "-----BEGIN ENCRYPTED PRIVATE KEY-----\nMIIFJDBWBgkqhkiG9w0BBQ0wSTAxBgkqhkiG9w0BBQwwJAQQwPGDEeR0hYSdNsPk\n4zNh2QICCAAwDAYIKoZIhvcNAgkFADAUBggqhkiG9w0DBwQIiwyjfiRLXhcEggTI\nlph3ss5cZ17SdvIU3ML45RqimVwNZWbT2t5sRM5cbO9tBe4y8+ddOit53yf7blkK\n5sznt/14F9VAP87KKESC10bPIzFA/1A+cz3DzIgK+w2/sjFT3VAVBWcnGTWhQtse\nwKBjk5uUSMU55/F8gVXeCrKx6GFrzAaMX0J68zYyPAwrbAGRQ/btuNAN06O3xTV1\nNy/wlL+QVeauzpjA+zf95FW8xpXJKpNpPRzhuu2obJ3rW0BbIQukRT25v8mv2Pjv\nTn0gxg7DKILwM982UQAJLtzRet6+YF5nUeyRzZKOrG6reNslUhNUL0k0eBgoUPJJ\n6Q00ddLPC0YHQ8UDSTB98AuifvmirRuW8HoEuWQsYz7ePTlYLecZpGLubmcrFHYz\navDNcCG30lTZS211hRCzXKOzleiUDaKYZLE4d5RNvOQ289N8niAOhZmweU6xu9N5\nPzOAP1Yda/fB0MWsonhKPmrMGVoRGVD/4OhvrTSR1bO7aM3YrvZ0xIR6tfm5dz3t\nnX23I/LMwgiTXRJ+Pq51oaxAsGq1Y5Wr0Kiyo+/6aJiiA4SDzuJYxWjL8WRS/XEl\nUMRpPL/7rhdG0h9alddGe4FGcaFmDwy/kUDBnuyk2Bs07Qfd5zUATPiVLF5T6Fho\nIacEIvJyFVfC16esINqs6gRrPhWVqke8XlfZTcc/E0fY/Ot55ICeLd6vzrNurWfa\n/wKvwWpBq9WtJs3drqzsBOhCBx0yYjv0fckhHTepfeG6VlWm0wpQTykXWHMz17HG\n+ipPFO3jDzkNUcHk6yZ0gt8NkKrZzILi6MYW69u+K6ahbTfGudT8BlugwBvFT6fT\nwjWtyuFMZ5N8N79PZyj8N6zTRQI+hM+zImMkcAt9eK1cMKeOtdYs1EMI39seeGOD\nh2fZ3HNSgBYD9z2ArfHgg4PtEg4nOmZVL3iKbq2glvpBkFUAnMoMmUvsfjwvSd1U\nw+PmMmLpdbbEiQvONmzV6D/vbYKa4c1eUi3NnkNTODAO26CSWfuJzjPSKDOoG3c1\nXbtIi9/VVdWgrkivVUyvXNg8xtb8v09BXvO9XQO8k13Yyh+l7u7Agytv2iHFqKpe\nQOgqhIXpceDJ7+0AW/oC0DNZ45OjJqbkSIse8JtdmXwXN5ZqZJHeB0sgyxfNG0iG\nGZ5SsxoVjLD5xV8Iqyd61sRFQe3+dgydxOciv0Jr3fsZFaB/Owf4Lvm7gyJJXe+V\nrTh63s9XXCl4tM2Vf2kkOZAYUBRXVmx1y0OLK1/8Lsut4BgPxkPaMY+ugxWp1GZ0\nFQDhafyglcd3EUMLXnccrDhZB+QB+pZsWlJUd4/zA6HIgc0rDe0EZ+Ibnua650Ha\n7nlDbum1lApgFGsb4fS0JOEpXlrNh8GGtAbTm9xDcBVcp+DWR+zf6yc3nkANY7Xh\nQX+zdC1sWybTMa4Jq55c45TeTgpJ/g6dN9cCZIgAyW1fC7FzvaVi2zeFSTx1R0VD\ns6KZq6FhUbr3MnyqEQyKpexjpFgE57Yv78slk/oU+/zd8jB+ymvLRPGdz5C8/qTv\nkKSaZty+uWRkOIxEJ7SAqNu362NkMWgR3rL8MCKm8jn4p9lUwVlsE6Iyxo0Fnvod\nB7JSyWECeiIVoPn+IAQiyGoMbnZdHZXq\n-----END ENCRYPTED PRIVATE KEY-----\n",
+    "rsa2048_passphrase": "synthetic-test-passphrase-oauth2",
+    "rsa2048_other_private_pem": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCSM1kkmwCJm240\n7CZuaaUygnqSdEGmKkvnHhW3bXrHkoRSy8fbmNYbrx9rBK/y2dJ+0DL170IwvkOj\nX81MrQAQYng/ZOCfubVwXyYhLiR55ClmowKcNinXxJ11CvEnjHCqs52cqrdA7oeO\nB0pgbxp72zWY2STrvoCqa4orDMiZ+DZ9ADraAEO805kKepzREpw/QsP7hFuVQE/R\n84/kQJ2jnUY2BoriSflWPbwpTE9aK3nZBFGAJCTOB2jgTeNXhTOxazclHGLWQYDd\njfIPniOZg9QMe5xcDezsIRQreiMntumWaIYD9xFsv6tO3uv0FiK/d/3N6TWGL/9p\nuDRtb17jAgMBAAECggEADbCSh6Oeo0P98nqtBpMMjZ7mIfySK8sIxyAWtyb145DL\n+ddsZBr67CYJHRjtQ3eIsaiGfRI68nF+co0v83QSQ3Z/p//8KziqeAE7gskypS9A\n09mDubjgpibvpNwHb2/ub4LYyVNloXDfGeTY3rrIkhHEAlyi4RLk3WWrJGjSsogF\nPGbBnWPCrN0qKIMuVQAssR+6UCnlPoPoIPyailIkkpuy2w8C2Csea7CwWfEng6xo\ntWyaXFgcNzgtiPk2DY/rcx8A1l8nWzuC5ODq8dDlg2d4zahBhi5XPJTi9Jc8+Vrp\n5TdiB3tH9Sds76nRyiXhstN0Yk+vZIxr4WUTgz/LAQKBgQDBk8XYSX6i/iCuwLa/\n8fT0Iihj/3H0Z4WdxwYI/LNEu6yHjiIQwes9/rfTltRLiEI1X8A0UUwxdehwA62m\nhKq6KzwwEnXpbDlBX9rddUfJ63s03Z+mwhP1fggi9mKs6lbWGTGH5XDOKS/KR5J3\nwfZmR5bVXAl4DQSUmUbVcj97QQKBgQDBWIckgxmHWvKWZVpzp7H8RWlTckmh7RON\nbxmnp7KMhQiEhvEptBp8pmeCZWhoZ9DHIvgy8oB9UIo8QWG7OFY4GN4gkuMV8i+0\n3WeqHKNqKMAN6DP1qqssrWr54N836x146QpN2FSdoaT72TZPtYtmHQ5wfClBwqdo\nkbeOTUlFIwKBgAZJFhN/z2zbc5Q5DbYN1TZYJZeZo8mb0urcm4WPLwL8VQ3Rv6lr\noofQzYdBToNlWUECautH+IFiormAZRMTG7gPz1SARPPfX7yPsDugo0QbMVT2HUj8\n5EkEXp9EANA8i7VH/CO9f3wyOisHR+o7khSgHnWvF1+ejJeGopYrr4QBAoGAIy8O\n+K/6t0zvlDrBaQZ9NyESd6L2j0brJfOvwXic30FeOW+s9x/VKhXGBE6b31P1BCfy\n7qJ+i09auHhVZpJr7i1oTpksRdQaplkcAjLP8gOUX3N/8Rarq6erLemj9TMN2/Dc\ndSoGy+Cce1AduAebZGupMwMFJvhbKoZJ1tVtne0CgYEAu2omCdLg+iUfxub7md2b\nHFldMGcwz6lW3EGtnIu3BBFgpLipL0MJkkwPu1WMN9r142nWUkbjim/KUL3MokVk\njOwVsuN7rhv/hFkWhMDKPMzfCANMZwC2COuZWEsskL5Te/Mvul4dJ+bLxh30bbAq\nZln6NNR53zUMZlS5RKoDwzY=\n-----END PRIVATE KEY-----\n",
+    "rsa2048_other_public_pem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkjNZJJsAiZtuNOwmbmml\nMoJ6knRBpipL5x4Vt216x5KEUsvH25jWG68fawSv8tnSftAy9e9CML5Do1/NTK0A\nEGJ4P2Tgn7m1cF8mIS4keeQpZqMCnDYp18SddQrxJ4xwqrOdnKq3QO6HjgdKYG8a\ne9s1mNkk676AqmuKKwzImfg2fQA62gBDvNOZCnqc0RKcP0LD+4RblUBP0fOP5ECd\no51GNgaK4kn5Vj28KUxPWit52QRRgCQkzgdo4E3jV4UzsWs3JRxi1kGA3Y3yD54j\nmYPUDHucXA3s7CEUK3ojJ7bplmiGA/cRbL+rTt7r9BYiv3f9zek1hi//abg0bW9e\n4wIDAQAB\n-----END PUBLIC KEY-----\n",
+    "rsa1024_weak_private_pem": "-----BEGIN PRIVATE KEY-----\nMIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAKNZ8nkhGBXxfp9H\nurZozaRkzI5mWoHX880jmdrH7qofqFmI9TROuNrj+FGMGZxeEar1vqBf9ARf5r/Z\nYbwXNiDyv3StythDQ1TyJubjsD4p4kz1jdjDEXTj2+A3BEHm+UpT10rzjl2AEekE\nfIgksZVHjVq1FBAgyMbMTMYd8HkfAgMBAAECgYA4dxkn4davjyDT8jmKYEPldap3\n9s2GYJ235XyDceUADZ1mBb+s6yFfGLp3hdQ8hw/YZsYULdbtxDDBVGVCXUuqHm7q\noMnp2x6NIoGMWHXbrxf0fVTIXH8jwQ4JJHk2U6WXoE7Qic+sTpZ6DG0emmHn3hsj\nNDEquyPs9xRCWdy8AQJBANdLfUDC3KYQJ5tHDUlXSa+7NdUUwlEcl3ngJJGicJMq\nVXvKff5HozgEvt915VIBndybnvGQTlE6cIqYjCnRuB8CQQDCPFVy5rrOQwR3DOJI\nE/m7fvHSJYknFeHGFZBE6ufONzMn2ULWT4po7USCd6Dz56b1YsSnSDGAMmsD95si\nzR8BAkBU9KfvVzWEnhlS772xdC1Sl/hNJgzrvvGTGTy07zmnCOyElcoT/ibNIypC\nuZ4NNzAY7pvQzNXqvbnNJxcgJW6XAkEAtHsbawi5y666F2UBXbgx9OagDISUTJ0o\njMa8p00e156zCfP3Buwh0B2n6xL9m6VEnf6IfGe4l0ZB6g3JOS0gAQJBAIpDog/x\nOFqHyWTIl5WB3KrMFopAF+KlDNYnUGcwIoYLA+hRjSKhC7G9Lqz5fCcXditCSyNG\nMoD2Gfc5kkShH2I=\n-----END PRIVATE KEY-----\n",
+    "rsa1024_weak_public_pem": "-----BEGIN PUBLIC KEY-----\nMIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCjWfJ5IRgV8X6fR7q2aM2kZMyO\nZlqB1/PNI5nax+6qH6hZiPU0Trja4/hRjBmcXhGq9b6gX/QEX+a/2WG8FzYg8r90\nrcrYQ0NU8ibm47A+KeJM9Y3YwxF049vgNwRB5vlKU9dK845dgBHpBHyIJLGVR41a\ntRQQIMjGzEzGHfB5HwIDAQAB\n-----END PUBLIC KEY-----\n",
+    "defuse_key_ascii": "def0000054de447ca54df432c515ecd8e916d48ecba09e5a60ce2596980a0b3e55d66c897be1d994873eac48fff642e7022f85bb59170bf58e3d92a6100544507aac18e5",
+    "defuse_password": "synthetic-defuse-password-oauth2-server",
+    "vectors": {
+        "defuse_key_hello": {
+            "plaintext": "{\"hello\":\"oauth2-server\"}",
+            "ciphertext": "def50200d09be2adcbb8b8b4afc408de037616de579f79166d447433273ecf71db25b95142c879e7f810dcede1d645023e20fc063f0be236ca3bae26a4e98807bf661475a86b3f8ebaeab41f312ca73ee9e540a6387e4e4fde908fe2a441d5a9f99e7835dc1ef1d98e62ad4371"
+        },
+        "defuse_password_hello": {
+            "plaintext": "{\"hello\":\"oauth2-server-password\"}",
+            "ciphertext": "def5020039ac19aa36088223415dc03076fa5cc4a8845ba2b7bf0d29df35017200d29055c2d4980e1de0eceba5945b6bfbef07d25dff8839febcc93c201ad98c411adb1875bff50923a675c016b9f7c3b45ee8e3e74dc91f93946d1757cc9092529342abe1882d61f787c82596ec63c6c2c88ffd579b"
+        },
+        "auth_code_valid_s256": {
+            "payload": {
+                "client_id": "client-public",
+                "redirect_uri": "https://app.example.test/callback",
+                "auth_code_id": "authcode-valid-s256-001",
+                "scopes": [
+                    "read",
+                    "write"
+                ],
+                "user_id": "user-42",
+                "expire_time": 4070908800,
+                "code_challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+                "code_challenge_method": "S256"
+            },
+            "ciphertext_key": "def50200c1dae7237450099785c19cbf174f5d072b03a5897dccd322e2f4fdfe5352c3a3ff7b4b3615237eb268b8faf9afc12c87a2f50b87095fda6be2504215d5a632c4c0d5076da07a8cab094d7ff2fe1c44b2c600159293f77ca82b0827ce2f41512c1054ee579166a4bad7382ec922b4214c057c8be8cbd02976e97f4e50478383b572d64757e03844aa8bd2a4852348ceaa61a63cce85e9b4b8e20379247a09f79c4c16fa7a0e4f6cb036dfabb74167b1e289db44f05fe7d9d610e5572e951f641fbc12dd0ab96b53f686e5cfbfcde5f2291ca9c5ae4be527522681d2f7324221c8feceaf3f94988d97fda85d30ad7b45a7c2e9807a7d66e24edc9b456fc59b40bc15cb63c85b0248ff641c08681cc25e882f53497e15250c26662d1b011bd4a3ce27a796ce0c933c1a098703e5ba06683c324d628a1f4a99d93df0a6a185a03a3ac4a1c940544961d441bb2555e27ede0ab586c9fced96c1512cf0604f6d0c32a44c1efbaf27825d03767ad83c4d10",
+            "ciphertext_password": "def502004decd98429549033ddde9b6c3d3e805b5c9f0f50dc7f1bb05251a250deb940b036bffbd69a46fda8cadd2697658062ca9802283080e34619eac3636a67e94d7c6fc633e94c27ad4855d257d44f4f7ee9ec8fa9db03a4da051d6a4ee2e99d7c954830e5a4c7dc6185d9818b3c2206754b426db297e361176c31041ee864d0c54d739828e09bd80c4fef8de34bf8cda853a54c96373397ff74722c4f2cfa78502c084d7971b9ebd4aacddb7be2507426d9a03bc0a744e6f0391d14ec2af5c94b0ff33af5c8a20126c847025d88b0c309b23141d40e9a18c4b1b7be9906c23ecddb760f23a6df743a1e2076e20fdbe48a53351a1badf61180e764ee06369a385412a6b6c32aed0de651a3ab47833184b6b08dee0fc1f0f4d497995634fa8490e0f98120ac20f083662a2540ee7e2d456da1ee08cc3677c75304ee77375486987f1f0ce9b3077409ceb7625944fd10fbfa061c55621cffc114611972da935592c0224a7c6206709eb4de262532718815"
+        },
+        "auth_code_valid_plain": {
+            "payload": {
+                "client_id": "client-public",
+                "redirect_uri": "https://app.example.test/callback",
+                "auth_code_id": "authcode-valid-plain-001",
+                "scopes": [
+                    "read"
+                ],
+                "user_id": "user-42",
+                "expire_time": 4070908800,
+                "code_challenge": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
+                "code_challenge_method": "plain"
+            },
+            "ciphertext_key": "def5020077770c60ff89fca7b18129582b6589af5eca4c9f5432c3181a9d46de4867a42cdd6b63bc65ed6e6ee231071b29d389f3112139125fb0f400e9a8f10f96335673f93c5a6b1fc8f4130a51c45ac2ffcc9b03d1f17cbfbfc7a09fe48bd3753685345a9109dbfba7430fc3a81112c59f8474f98268edf67c5d5fecf394e1852a187c02383de8a8bc583a00b786db6d7f19c93bbac52dcd5ea57f4f0ebb00fafd706f28b6770d6885b0da8d93144bed2ce45bfd03f455bf19e1f1bccbb851fda84b22b4980666ae2f962ba4d7a25e54e749a1b492ea7c8619f7554df86765a2c810f2224aa5756e54b9126a66fc591da8929cab39a90b0d2f0bd7a66f1081ec4cd4fc85cf326884209a35aefaa1559ce431c470df2a48a93aac023015b3ff30722b1a617df5f0686b3e496d4e1aaef19b78e23cc9647bb33f817d6da31d1eaaa7847dfed003bc2c2de3585a4b58e05225ffa72534ffe13f4de16aec090047b9ea048dc8a917e844afd134",
+            "ciphertext_password": "def502000e6712dc2ad921cb5c968a41ffa451335e292fca3b659ca0726c7e0b37bf79c011bad67f46741a9a13b6501b3806937f86586f37dac41c6b16b5cfcaa5cac2b5e502a247909acbabd8ad1e3ec8472cba89123fe376c26f90d492e370e66d6b7a1480fea76dfd8a222d64dac95ec5640192a1270836f7f2c3cf7a4bc4235919284cafefbaba187d03068bd4b189afe6d8cc32cd2a73b97d9178a7b1c4a2f8034c0fef566abace8c9b2f6d52944e1a410bb7738e82a946a663b350bb24af963b2c7325fd78837b7be8b0a8b75d62e8a6691bd031e01514d79929cd9c15fd0105928357c44323c8a5f260e284443274312822759eb14cb28cccaee97578fd9a7cf8a4291ae5d6f1f5af0a2afd82c6b16548c9d7d0e48db002a57a63163cc7f801ad17e74cfe37603ee53eba37dd196a8a58b805f4d53a181692038471a2bebafd694c83cadfcfef5ccde5a86b2368b4269164b10f0ddfd78ae80a75916673cf9188d77649085fd7fc6f"
+        },
+        "auth_code_valid_confidential_no_pkce": {
+            "payload": {
+                "client_id": "client-confidential",
+                "redirect_uri": "https://app.example.test/callback",
+                "auth_code_id": "authcode-valid-conf-001",
+                "scopes": [
+                    "read"
+                ],
+                "user_id": "user-42",
+                "expire_time": 4070908800,
+                "code_challenge": null,
+                "code_challenge_method": null
+            },
+            "ciphertext_key": "def50200644aeceb2917f5610dbbd00c28d36a6f9a0040639b46e700f4770df980a6169445d144b7a954c711dc934c22a9edbcd0cc6c36be0616e7e116cace111234aa2c60f2950e2e827839ea7ec90101fea46889f9ca13c8b3278195a8360089e2e32f65378a3d6cc6e416d7ee9e1a4e8c2bc2443e2723f8f9c407a3b5271174e7f287ef728f9393b6166fe1256cb62773e503848e38f52ec861a12ed5e8d5f4f07e934db9be42af8fa2ee9a2c91c2e682c3822be5cf998e3e9eb5efdee18ce1b2e49dcc4fbd642b2100d431d4d92913d98bf524f05874e4918bacc058145640c62c169ce9e1b9203a2e770941142f205d9e9c73f0d9df1c4f5a5c1fc96a784eae48afc0339b54abb9edb30762bf14974059e47eb3dd0ce99d21a38649f7daf3428369514074c965d1a24805cd043243932ecfe925d682f665dcec50f8eb49d57a85ae14",
+            "ciphertext_password": "def50200c05db1cdede2bd2d3ee65644694a7f1d984278a5390bed7225df1f932d0972ad31b875f142a77db52fb3e7dea03c904cd1ea99c9a7589348b479d4044219f672543121f991270c90d158303f1093340cd99ed2fdfc68f78e2a07b9e05b31416d16511e275172618197f0ec947b0b22f8eea8125ac9049c7fe63bd22642621e39900f36d299bf88cd2e201ee5e78805f35138a2833d6c339b75c3832ba26f3c656752e6e15be59ed2848fa9248ccd8631a3617f8ea3660d242e39acbecb3e5e803718300e1a3766678019dab4e2c2d4c389bd5156794f22bdd28c36fc1070d9e487ba2b9871ed2511dca86cbd9967a5597dfc7a2387c40034de7141ce6595b4c442431a8cbc240f06ec002d6983dd429a8beeffdf126aad7b3621cdc24107c2d58b60f9c10c4c9e0c15a73a847fc7141b67e53b7db8fbd1625eee2cb41baecb072a"
+        },
+        "auth_code_expired": {
+            "payload": {
+                "client_id": "client-confidential",
+                "redirect_uri": "https://app.example.test/callback",
+                "auth_code_id": "authcode-expired-001",
+                "scopes": [
+                    "read"
+                ],
+                "user_id": "user-42",
+                "expire_time": 1577836800,
+                "code_challenge": null,
+                "code_challenge_method": null
+            },
+            "ciphertext_key": "def50200a938cd1037d6efaa67267ee261ca344a7c2eb3aad80ffb88dd1eb6f7b5f4f729c98164172c9f47e40e45070bbf74877eacb88df90e3dbbb9e3d39f6bdc46c13459952592c16d11eac628b6cbf396466b93383b35b69bff8eb7e54cb1e149ea2aff7589513e0241838ec77e171c7255da4223e1a1f4018a5ed92f6606b5c462612ed8c1c397c6ace4946bba29a6ce56395ef22222c3deadc2d7446bfb7e1b95696a9439cc6428b6f5ecc430f69415d88924cb78bdbccbf37bcfdc0ba3e1be2480f378c33e716f6edefeb788e765ad64826f751d7e2c41c79d3976b4097aed7d16c81c48733872505ad6a7a8168a5349fb712ab78ba10c1caed9d7715c6e01aaf73eae12ac62e214ff9460c2e5c4f09dfa4fbd53bf794bcb229894b0d66dc84f15463047e38152dd7fef9f714c916aec286728cbe76040005f17eb9ca5c8b8",
+            "ciphertext_password": "def50200be7926a4498c8a06be5f89c0702a52f6f66094a1cf2128164aeccbfde274d9581de64fa15b0a7cbe31015e03f943517e95fd2cdee98c960ed4525ff4635fc774800311c732bd90f941d11ff245b6f6dac8111178d2829703f6c5a2ea86442bf92a091018f8488353adb9f62bebb52402844262a406f9e861a67f4a9143fc879e95ef123fff282a08ac0d55a45b0f57887d7ce2feb986a582791a79c5b4ea2636a7eca6c876dd6e7102ad3de814fb0d11521ce99c168f5df84f7b8ab330199bba2ccfb042f9d5aa561dee24489ce4b684cb9be58a5818d43a2aed683934b271fbb5dbc0fc9fc63f06cbe3535cae6f8efbf5d5b7d49313effaea9c6a026c70575bc6ee15a486d1069be7d56dc0bb51cf84564f1ff11bf330f9d7d2cb0762ecbe6a89170b374e0213574711e0eedc29f925ce8128e899ce38c5af4b8f76ba9d"
+        },
+        "auth_code_revoked": {
+            "payload": {
+                "client_id": "client-confidential",
+                "redirect_uri": "https://app.example.test/callback",
+                "auth_code_id": "authcode-revoked-001",
+                "scopes": [
+                    "read"
+                ],
+                "user_id": "user-42",
+                "expire_time": 4070908800,
+                "code_challenge": null,
+                "code_challenge_method": null
+            },
+            "ciphertext_key": "def502000baf42d371c37c25e312f78f49b5539b3d30cd4b9ec9f6018abd662f49af1b528b83e3201b5ec54961a7c92df017c1ac885fe35a266743e02f5cc422ee3842c7b643038f7418bde1d3263910b31b6f1791eb3a551d76cf587325b1b51b963f1d88d7102dfe25234758e7657dc224028e1594f0464e942de0926d96d525b04effa93d4edcda2b603626a3a1abda78d1fccc7c3d2ae22aec323c143b27c5ad10dc71a8ff6d51c1e1a6935d99d2160ca9ca71115905e13597b3cb91a3ba97f514ea9b5921f699172057d7aaa7c5a1d3ad07a54e1949239e1626aad774aa3d3cec323b519d6bd8e3b9f7f0fb4b091222e64f78edc72493ccf8b806d18b89d6d39e84bf70ca8d38c0867b1e30f2eb8439cab3c9cfff39c368705f2f60904394ee48f37173be5fd85284749f3142e0a222c92681d32456f9d61e468f0b9298ff61",
+            "ciphertext_password": "def5020020fa7cdba2bdc9ae43606efe15b86c3604e61e28501e78e00ef0266979ab0f4df2472f7ac0d81e180011acfe3e1ab5716533ca58bbe55f8acb984da56ba4efca6ab819830942e04cc934ff1491c9a3b75ab310ab238ab5060f2dd1f3237e9daec3bcdcec16a1767e0dd838b7b90eb07509f98ce277ceba7ecaa06708666297973d80f862429604616ab4ce2ede26294526566a12737f0b917ef8769a4e411eecf82072492fc39152e170b5731573bb9cf340408143548882d3c582457116faba2b84c6e3b70c63c3046299b84a057de19b7e72c555286a6fe9241947b9dae71a4c166b7f1a9d7f28754ff6f64e61ea86cc0aa3b3d550e37dfd78ed34b972275bb9315d3089fe1f736b40d5c1db0170d0af294da394575922e5ab6d7c9fb84312e0dc92387442c494015c04c5770359150681ec95a59945b5b2e83c30f7ba"
+        },
+        "refresh_token_valid": {
+            "payload": {
+                "client_id": "client-confidential",
+                "refresh_token_id": "refresh-valid-001",
+                "access_token_id": "access-old-001",
+                "scopes": [
+                    "read",
+                    "write"
+                ],
+                "user_id": "user-42",
+                "expire_time": 4070908800
+            },
+            "ciphertext_key": "def50200ac16303541b6b93f21f045ff352e168a74430a1adac2b124fa417951b71210bf25ec831542d2446c0e631447393a9cc8e6162629fce1fb4d1affcdf0af8647ae50aaa467f3c545c06939e39eddcee863ee5b367afd352d9f73c27f6a1253ea645f4c7fa63a2598b21d4200ad39d17d5a0cf503a9357486f0ef274efc471c5b8dadddc0a33a73383658855d03f9d4aa790da16742983e5ee667ad50b13ec7624117aae41a350de411668ada95d99cbae4aef6ab8df57efc6120b090b98192996865f50e84d37ba3d2b363622ed7fb83e5db58d96cf51a936f8612dd752e18ff31a43b5b18d775e50cabfea52f9b1f8f91187396f747285bee75cd4c60950e89a70b22d686",
+            "ciphertext_password": "def5020090e12b4417aa33f778cdafaa7f7eed7d80aaa5a8392293e5f65e6d36915003a009d61412f9eab6cd7813d3bd989018fb1dc4418c065c00867e2b6b418b5612e7aebc24da8505ad27411ea98e0e17689be98fe0dfc7a4648d4897b8885a54857a0658168889d05c38d1ecb76ba50e9e0bbd17a80075b935bd39c1d5ccfafc60d7819c21140cfb692866563c4f09ba55c0a36862c54f19d56ef887a25c8605bcbb7091079bb82cae64d216ee39165cd5b5e18cb4be71e4e1efe0dfab1e2414538e613b92844aa3900d409adbbacd6a7631e1e128ffa06f9c69ac7ea4e52d6aa2993d44c7aa88140fad5d42964a27fd521a10a5688ce53e8f512cde047b79a1316d4b28bbea"
+        },
+        "refresh_token_expired": {
+            "payload": {
+                "client_id": "client-confidential",
+                "refresh_token_id": "refresh-expired-001",
+                "access_token_id": "access-old-002",
+                "scopes": [
+                    "read"
+                ],
+                "user_id": "user-42",
+                "expire_time": 1577836800
+            },
+            "ciphertext_key": "def5020090246753302968366b1cb491f0b96ed773dbbe8a12b86e0a97b07f93e1b4523f25dbcf4b9bb74abc673074f76fffe8b292520562fcfa58d7817c8e2d80b7605f64388c8ee1771773f8a893972492be3f5f707f706da332ce2e13bd7d64f1c64113a37ead3d323567f1897e298ca548ddcd5133372fdd5b8cc0381ba82d864fbc7536b37b37f5ca6e9e4e68c1223777d5c98454519f6a401facc364ce5d707ef54f53cd91691373df64e345c5753238f47f1eae11acad36b46569d49b53ea62d6f50deb165793d23667c83ad2aae2372ca75fd549c07180a1a665be2c409364d2b93d230bb526cd60c9e7e7bdfc7fb25d6493036cab8ab2c64af670bd8cab",
+            "ciphertext_password": "def50200e7fd5b84ac5d1ad517dd920d42844993dcbff063d3d4d256df223b20e47fcfa84d587b69846ec05334687c989919b4d134e08fbf12445eeceda9073e053b7c9c1f314461692854fdeb676637cd472026043ddec263368bf88af0c636c2aeec0bbb01546e0d9ea32340095a086e2c2568d8ef5b55c7d3c8427b712ddb92a2e9b4e1061eeb409e2fde2ba405aae6e0edd314b28cf222480477ef988497c99fd0af0e6d7f49c276586352593435ffccfe44a9d1c0b93a3e7312c0625eb2a6b4878119b8309d5eb7a4481bb803f22d143c6db601260673798da30d64f6940c42730fce582a73936d16c939cfee4580d290bb963ad072d1884b185488cae76125"
+        },
+        "refresh_token_revoked": {
+            "payload": {
+                "client_id": "client-confidential",
+                "refresh_token_id": "refresh-revoked-001",
+                "access_token_id": "access-old-003",
+                "scopes": [
+                    "read"
+                ],
+                "user_id": "user-42",
+                "expire_time": 4070908800
+            },
+            "ciphertext_key": "def50200ff619ca4768e3bde60480da2588a5553016ab2d11bb7030bb1ddb7dbb5e4d6a1724ac8a913608ead45314349c28adbe8136bc77ba6e55996879282e5edac71388369cbeed8e3905265367b5e7f0a0c34fb8f559ff60a4569d2eeb481d000427920c89785e20850777e2e09036b36e49d9779d9e4a77d1378aaddf2a15f9c2a5614fd70b38aec550b6fa07047942c2b7e582ff606949b68e900f95ca345f4a3a2459b03f5ecff6bde9c7180e7be0e3eb063d0a168599eb288e304901a961c9e46c76140c2f0c4001e36d76b17f970456a51d4c76f8055205c948c6c107266a1215e040cb83db5e24bc0fdc4dd4c35476c2f953977f9da660d0a9f5bc668b5",
+            "ciphertext_password": "def5020054f72d76733329a314128984a4796598e223ea50ae1e17b690ab6b2385558def4d11e9e9f901e73dd08502e91d69f270f3151c36073718e2e345af569c0b42bddcf9df1a648b6d4b4d40f7a94cfc3cb79ada2b1b0aab2df3d71d71f08e3e4b718ab8c7cb43c31c62134c3d19c456eb931e4b608707fd651a32619f0d38c10f9f23ffcb7078809b3b992f1b673ead2c25b517c4bb6965789b2f3253bc98d95963253acd62e67ef63c2f42ff0b3dbcfb3867f2ef47d13a473c4a9b2857d3ec8ec3222c34c90d18797b2ce6861d6e3a756639ff163b751c41fd654fc35a3336a94b91ea820bcf66832d803dbeb9baa07b3633817a8a1bc8ff84687e16366e96"
+        },
+        "refresh_token_other_client": {
+            "payload": {
+                "client_id": "client-other",
+                "refresh_token_id": "refresh-other-001",
+                "access_token_id": "access-old-004",
+                "scopes": [
+                    "read"
+                ],
+                "user_id": "user-42",
+                "expire_time": 4070908800
+            },
+            "ciphertext_key": "def502005f038f4fe13ad1d483742ffda6c7e9623236ac538718cd12debfd3f47ddc582a0ff6765aa0a019c363bb0a842bf9a816db1b9384a5a6fd77dcf3e04f337b9434a479b7f7eaee8b4595cc9fa56c5dd7a2374cf76a0a0ad9b01af385fe0801b14da7e12018ebd2dc6994ac3ada1b8f70950bc188b7e1807af6aafd2169c7f9281bee14e59e358a1b182298b2d979568341e423e2556f990ac8a14c5d696112edfe143792af4ec41e2f4c2842db67cfc340a8be2f0fbb59f039272b633d9c92116ffd80c72299f7ef5c9a7f932432f5759bb66d8d1db9198fdcac6d6ede4e66014042948a307d1fc4a387f5efa33bc02f11142c9b2267",
+            "ciphertext_password": "def50200a0ea1c9485767eaa366938e5853061482b861d81d2cc7f9eec900e10088f782e1fb4b60ebb9a5d1ead7cc2c44555ab2209fbb7e84e76c9275b6afefc4c54f40ae5230a2bb55a10cfaae3dfa6de043c782aca4c762e2f0c69f2a187bc333e53f0b9feb3c517a5d949f069f70e94cce99c489ece539bf4b8c4079f3aaa865e9cf5dffa083df00276a39bfff9ba08ed7bdc1feddc1ae063cfdf802a7afbf3a876ed957ebd5eed4d13fbc1b62df1060cba6582c08c129345adfd278b41868dcf552d5191c21efb1281101f0418be318381d104d2108fdb008435d2677b30adaa807dbb14a0608733c45bed46b8faea6df7741e801416b9"
+        }
+    }
+}

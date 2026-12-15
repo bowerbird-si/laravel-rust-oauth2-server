@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "resource_cases": [
+    {
+      "id": "resource-valid-user-token",
+      "jwt_kind": "valid_user",
+      "revoked": false
+    },
+    {
+      "id": "resource-valid-client-credentials-token",
+      "jwt_kind": "valid_client_only",
+      "revoked": false
+    },
+    {
+      "id": "resource-valid-encrypted-private-key-token",
+      "jwt_kind": "valid_encrypted_key",
+      "revoked": false
+    },
+    {
+      "id": "resource-lowercase-bearer-prefix",
+      "jwt_kind": "valid_user",
+      "header_prefix": "bearer ",
+      "revoked": false
+    },
+    {
+      "id": "resource-missing-authorization-header",
+      "jwt_kind": "none_header"
+    },
+    {
+      "id": "resource-empty-bearer-token",
+      "jwt_kind": "empty_bearer"
+    },
+    {
+      "id": "resource-malformed-jwt",
+      "jwt_kind": "malformed"
+    },
+    {
+      "id": "resource-wrong-signing-key",
+      "jwt_kind": "other_key"
+    },
+    {
+      "id": "resource-alg-none-rejected",
+      "jwt_kind": "alg_none"
+    },
+    {
+      "id": "resource-tampered-payload",
+      "jwt_kind": "tampered"
+    },
+    {
+      "id": "resource-expired-token",
+      "jwt_kind": "expired"
+    },
+    {
+      "id": "resource-future-nbf-rejected",
+      "jwt_kind": "future_nbf"
+    },
+    {
+      "id": "resource-revoked-jti",
+      "jwt_kind": "valid_user",
+      "revoked": true
+    }
+  ]
+}

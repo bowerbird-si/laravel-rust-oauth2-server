@@ -1,0 +1,21 @@
+{
+    "format_version": 1,
+    "generator": "conformance/php/generate.php",
+    "php_minor": "8.5",
+    "packages": {
+        "defuse/php-encryption": "v2.4.0",
+        "laminas/laminas-diactoros": "3.10.1",
+        "lcobucci/jwt": "5.7.0",
+        "league/event": "3.0.3",
+        "league/oauth2-server": "9.5.0",
+        "league/uri": "7.10.1"
+    },
+    "files": {
+        "crypto.json": 6,
+        "validators.json": 21,
+        "errors-and-responses.json": 23,
+        "grants.json": 61,
+        "resource-server.json": 14
+    },
+    "total_cases": 125
+}

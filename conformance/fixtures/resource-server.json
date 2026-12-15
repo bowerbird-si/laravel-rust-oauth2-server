@@ -1,0 +1,239 @@
+{
+    "schema": 1,
+    "cases": [
+        {
+            "id": "resource-valid-user-token",
+            "jwt": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiJjbGllbnQtY29uZmlkZW50aWFsIiwianRpIjoianRpLXVzZXItMDAxIiwiaWF0IjoxNzY3MjI1NjAwLCJuYmYiOjE3NjcyMjU2MDAsImV4cCI6NDA3MDkwODgwMCwic3ViIjoidXNlci00MiIsInNjb3BlcyI6WyJyZWFkIiwid3JpdGUiXX0.TA-iFGipiZN5nfg1-bRYft8xGiG6Vgps-klBrsncMfiHkQQkJhZn99J3HnQLCfszPLtsJpw2VBIoxPBDZreTINDWRJci9lPABBEYuBo6qoZIYOoUjAQ8a2JuKw6ou9GsNMb2KC97Y-F3ZpH9yfsPAIkrumIr1RrySxqVeMqpguaTef19OFe7RyOdfXnq0JMor9SPU9fEHt4aK1qANSkmHtlpfZ8BNgd6Vt8eVjXFFSrqX0-xx01jQWhl0EPQ0DmSm_eZr8wucuyNWhBaB6t2PEeUU6oyKguBLzLqRJCqdU-bwBc0XMA7zf1g4SnmkfBpwwaiLolLiNt-rvxqZsEuhw",
+            "valid": true,
+            "attributes": {
+                "oauth_access_token_id": "jti-user-001",
+                "oauth_client_id": "client-confidential",
+                "oauth_user_id": "user-42",
+                "oauth_scopes": [
+                    "read",
+                    "write"
+                ]
+            },
+            "middleware_next_called": true,
+            "middleware_status": 200,
+            "middleware_attributes": {
+                "oauth_access_token_id": "jti-user-001",
+                "oauth_client_id": "client-confidential",
+                "oauth_user_id": "user-42",
+                "oauth_scopes": [
+                    "read",
+                    "write"
+                ]
+            }
+        },
+        {
+            "id": "resource-valid-client-credentials-token",
+            "jwt": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiJjbGllbnQtY29uZmlkZW50aWFsIiwianRpIjoianRpLWNsaWVudC0wMDEiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MDcwOTA4ODAwLCJzdWIiOiJjbGllbnQtY29uZmlkZW50aWFsIiwic2NvcGVzIjpbInJlYWQiXX0.ql03bYlJyiznlQ_cTeZu1cRShaSWb6ufMplpmu2eiReY_8UGhH-28qt2w3dqpUeP0Akx1YbfkhIj4De-KuwcQovmelCddrhkRfJPBxbVwXlIn8Usi_m7knf6OUMNi8ev3_-LAQHiCGMJkedsM2LqdQ3LBHM7xSc5MNWS1SE4Em159-llvuhJc-1raseMT4qx1B7vJ85fsE59IjrBucp09VC_U1YKKkBlug9AK86IoE12n6EKmnT6BAh5Kti3qc71w6uCqUB_QFcbgqq3G2XkjNnrA2w0ol7JBnmXZqi7DcPig379WTyVFZoZNQcgt_JobyvreqJtMCvJvMkQfx2I-A",
+            "valid": true,
+            "attributes": {
+                "oauth_access_token_id": "jti-client-001",
+                "oauth_client_id": "client-confidential",
+                "oauth_user_id": "client-confidential",
+                "oauth_scopes": [
+                    "read"
+                ]
+            },
+            "middleware_next_called": true,
+            "middleware_status": 200,
+            "middleware_attributes": {
+                "oauth_access_token_id": "jti-client-001",
+                "oauth_client_id": "client-confidential",
+                "oauth_user_id": "client-confidential",
+                "oauth_scopes": [
+                    "read"
+                ]
+            }
+        },
+        {
+            "id": "resource-valid-encrypted-private-key-token",
+            "jwt": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiJjbGllbnQtY29uZmlkZW50aWFsIiwianRpIjoianRpLWVuYy0wMDEiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6MTc2NzIyNTYwMCwiZXhwIjo0MDcwOTA4ODAwLCJzdWIiOiJ1c2VyLTQyIiwic2NvcGVzIjpbInJlYWQiXX0.oaS1cm56R9OtZnMUliun-J7YsOdnaB3i9Ux8CFfSpU1s5iwhqGD158RGb1F_m_8eWsWA7O--6jbfe4LKg0_Ov9zDT6aFLs4uvaKZSe76zbin2gcWS8kFn_IRdHRKmy8yd-1Vm1CL2cuyHtFQJUEh4H1MNVy-AamBJ8OWo4H1HIs4CitHFkDuIasY73xX4IlMafoylsXkCGaMh7wBaLuBLQpk1j_LAyZOid5dbYfZNqLp79F42W-GN6HP0Im__Q-y4OprFasvs4gUx43E2jO5QJLyevq7EC672gPNHFqS9sW_PDgNogHB_ZcHX5v6Erq6NpAE5pXFCEZi-ZmXTlSwqA",
+            "valid": true,
+            "attributes": {
+                "oauth_access_token_id": "jti-enc-001",
+                "oauth_client_id": "client-confidential",
+                "oauth_user_id": "user-42",
+                "oauth_scopes": [
+                    "read"
+                ]
+            },
+            "middleware_next_called": true,
+            "middleware_status": 200,
+            "middleware_attributes": {
+                "oauth_access_token_id": "jti-enc-001",
+                "oauth_client_id": "client-confidential",
+                "oauth_user_id": "user-42",
+                "oauth_scopes": [
+                    "read"
+                ]
+            }
+        },
+        {
+            "id": "resource-lowercase-bearer-prefix",
+            "jwt": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiJjbGllbnQtY29uZmlkZW50aWFsIiwianRpIjoianRpLXVzZXItMDAxIiwiaWF0IjoxNzY3MjI1NjAwLCJuYmYiOjE3NjcyMjU2MDAsImV4cCI6NDA3MDkwODgwMCwic3ViIjoidXNlci00MiIsInNjb3BlcyI6WyJyZWFkIiwid3JpdGUiXX0.TA-iFGipiZN5nfg1-bRYft8xGiG6Vgps-klBrsncMfiHkQQkJhZn99J3HnQLCfszPLtsJpw2VBIoxPBDZreTINDWRJci9lPABBEYuBo6qoZIYOoUjAQ8a2JuKw6ou9GsNMb2KC97Y-F3ZpH9yfsPAIkrumIr1RrySxqVeMqpguaTef19OFe7RyOdfXnq0JMor9SPU9fEHt4aK1qANSkmHtlpfZ8BNgd6Vt8eVjXFFSrqX0-xx01jQWhl0EPQ0DmSm_eZr8wucuyNWhBaB6t2PEeUU6oyKguBLzLqRJCqdU-bwBc0XMA7zf1g4SnmkfBpwwaiLolLiNt-rvxqZsEuhw",
+            "valid": true,
+            "attributes": {
+                "oauth_access_token_id": "jti-user-001",
+                "oauth_client_id": "client-confidential",
+                "oauth_user_id": "user-42",
+                "oauth_scopes": [
+                    "read",
+                    "write"
+                ]
+            },
+            "middleware_next_called": true,
+            "middleware_status": 200,
+            "middleware_attributes": {
+                "oauth_access_token_id": "jti-user-001",
+                "oauth_client_id": "client-confidential",
+                "oauth_user_id": "user-42",
+                "oauth_scopes": [
+                    "read",
+                    "write"
+                ]
+            }
+        },
+        {
+            "id": "resource-missing-authorization-header",
+            "jwt": null,
+            "valid": false,
+            "status": 401,
+            "error_type": "access_denied",
+            "body_json": {
+                "error": "access_denied",
+                "error_description": "The resource owner or authorization server denied the request.",
+                "hint": "Missing \"Authorization\" header"
+            },
+            "middleware_next_called": false,
+            "middleware_status": 401
+        },
+        {
+            "id": "resource-empty-bearer-token",
+            "jwt": null,
+            "valid": false,
+            "status": 401,
+            "error_type": "access_denied",
+            "body_json": {
+                "error": "access_denied",
+                "error_description": "The resource owner or authorization server denied the request.",
+                "hint": "The JWT string must have two dots"
+            },
+            "middleware_next_called": false,
+            "middleware_status": 401
+        },
+        {
+            "id": "resource-malformed-jwt",
+            "jwt": "not.a.valid-jwt",
+            "valid": false,
+            "status": 401,
+            "error_type": "access_denied",
+            "body_json": {
+                "error": "access_denied",
+                "error_description": "The resource owner or authorization server denied the request.",
+                "hint": "Error while decoding from Base64Url, invalid base64 characters detected"
+            },
+            "middleware_next_called": false,
+            "middleware_status": 401
+        },
+        {
+            "id": "resource-wrong-signing-key",
+            "jwt": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiJjbGllbnQtY29uZmlkZW50aWFsIiwianRpIjoianRpLW90aGVyLTAwMSIsImlhdCI6MTc2NzIyNTYwMCwibmJmIjoxNzY3MjI1NjAwLCJleHAiOjQwNzA5MDg4MDAsInN1YiI6InVzZXItNDIiLCJzY29wZXMiOlsicmVhZCJdfQ.KFkmidp0g3Nlu27dYW9pM7P6-mL75cyJqIsQqacLQ3kedFgphXYb-jnftSITgIxiHMynm1wV6lX2xWLwZoumPkYtfNHT992pe4eZ1fkhWx5Lk2zIaxpgRySS_juEuqw07vrO_-OBwPbSGU5_rAFwYbOVnIBf7ZNNnbrV_NAZ27GzUlS-HuXEI0Ule5RkPG9esm1vqSMCsBsFxi_qcuqCDDxRjvVHZKbpila8IomTL5BCMmiVgQ2Re2UHNycDW880Ly4uJfhL6X7-NdCKI5f-EgQdOwzyXyUGcBkCw095fUOCJyVOmmiM5WfQRAJRsO1jUGkYJRxSiMUBAFe_HedKSQ",
+            "valid": false,
+            "status": 401,
+            "error_type": "access_denied",
+            "body_json": {
+                "error": "access_denied",
+                "error_description": "The resource owner or authorization server denied the request.",
+                "hint": "Access token could not be verified"
+            },
+            "middleware_next_called": false,
+            "middleware_status": 401
+        },
+        {
+            "id": "resource-alg-none-rejected",
+            "jwt": "eyJ0eXAiOiJKV1QiLCJhbGciOiJub25lIn0.eyJhdWQiOiJjbGllbnQtY29uZmlkZW50aWFsIiwianRpIjoianRpLW5vbmUtMDAxIiwiaWF0IjoxNzY3MjI1NjAwLCJuYmYiOjE3NjcyMjU2MDAsImV4cCI6NDA3MDkwODgwMCwic3ViIjoidXNlci00MiIsInNjb3BlcyI6WyJhZG1pbiJdfQ.",
+            "valid": false,
+            "status": 401,
+            "error_type": "access_denied",
+            "body_json": {
+                "error": "access_denied",
+                "error_description": "The resource owner or authorization server denied the request.",
+                "hint": "The JWT string is missing the Signature part"
+            },
+            "middleware_next_called": false,
+            "middleware_status": 401
+        },
+        {
+            "id": "resource-tampered-payload",
+            "jwt": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiJjbGllbnQtY29uZmlkZW50aWFsIiwianRpIjoianRpLXVzZXItMDAxIiwiaWF0IjoxNzY3MjI1NjAwLCJuYmYiOjE3NjcyMjU2MDAsImV4cCI6NDA3MDkwODgwMCwic3ViIjoiYWRtaW4tMSIsInNjb3BlcyI6WyJhZG1pbiJdfQ.TA-iFGipiZN5nfg1-bRYft8xGiG6Vgps-klBrsncMfiHkQQkJhZn99J3HnQLCfszPLtsJpw2VBIoxPBDZreTINDWRJci9lPABBEYuBo6qoZIYOoUjAQ8a2JuKw6ou9GsNMb2KC97Y-F3ZpH9yfsPAIkrumIr1RrySxqVeMqpguaTef19OFe7RyOdfXnq0JMor9SPU9fEHt4aK1qANSkmHtlpfZ8BNgd6Vt8eVjXFFSrqX0-xx01jQWhl0EPQ0DmSm_eZr8wucuyNWhBaB6t2PEeUU6oyKguBLzLqRJCqdU-bwBc0XMA7zf1g4SnmkfBpwwaiLolLiNt-rvxqZsEuhw",
+            "valid": false,
+            "status": 401,
+            "error_type": "access_denied",
+            "body_json": {
+                "error": "access_denied",
+                "error_description": "The resource owner or authorization server denied the request.",
+                "hint": "Access token could not be verified"
+            },
+            "middleware_next_called": false,
+            "middleware_status": 401
+        },
+        {
+            "id": "resource-expired-token",
+            "jwt": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiJjbGllbnQtY29uZmlkZW50aWFsIiwianRpIjoianRpLWV4cC0wMDEiLCJpYXQiOjE1Nzc4MzMyMDAsIm5iZiI6MTU3NzgzMzIwMCwiZXhwIjoxNTc3ODM2ODAwLCJzdWIiOiJ1c2VyLTQyIiwic2NvcGVzIjpbInJlYWQiXX0.BujTOTmBR4vLdEo68jKtXn-47p1paJSz3ldHPinB9BKoILGz0HRoYT9snJnH9D18jqcyJnLXsNh9Phrbtg1NXIh2N3n1BWnieDKOrWGetUKnFS022TBsaNEWS_mGg6uhHjQYiPCzZ3nj9CiflgfQN3O_yt5kaZp6fM0mb64n7HjUXZUBbiuL5Vn9GqXuXayQl-RwSyvh5VZDDWO1ZHbg5HeHUtLJNld4dHDOVlPUrGOcsHuuhj1-c52fAZG5pnLt7JbtcZBgrzEi8jMxgVBU1R4J4kG5kb4w7guGyIi_H31iPLT8aIin2P1OWtIBeUJbcYv2YNxltw9ehT5_kFhFhQ",
+            "valid": false,
+            "status": 401,
+            "error_type": "access_denied",
+            "body_json": {
+                "error": "access_denied",
+                "error_description": "The resource owner or authorization server denied the request.",
+                "hint": "Access token could not be verified"
+            },
+            "middleware_next_called": false,
+            "middleware_status": 401
+        },
+        {
+            "id": "resource-future-nbf-rejected",
+            "jwt": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiJjbGllbnQtY29uZmlkZW50aWFsIiwianRpIjoianRpLW5iZi0wMDEiLCJpYXQiOjE3NjcyMjU2MDAsIm5iZiI6NDA3MDkwODgwMCwiZXhwIjo0MDcwOTEyNDAwLCJzdWIiOiJ1c2VyLTQyIiwic2NvcGVzIjpbInJlYWQiXX0.Ecj-MpFcvCp6ffPtY8us8_OKVZMTvchr1X6sd2ZdBl-qIlpEplyB9rNQcH048vlwXqDg74CzCbP5ew40_Unvf62jdUov942Sl-EGSISI__M9FDXntg7Yrhsv-SASpC1ooIKPFYEXGUsKLE4KB3KmWXeAsmEts5aY_nUEugwyyV9bQnNM3YeGz_dTGfC4z5aS5YcbTx9rdFZYd6wFnftDYPOYSEHjdQdLmS9sW7y53fnIfVpDbPcbMvhMw_ONBKRcaZ-4rp6Mlrc3hpDJMaHbN_mBESfZYxH6T8jrioYs1URJTBfnhJWMqATjU2kIvC3LmmKc3e4DFf6F-k2Yk7hMSw",
+            "valid": false,
+            "status": 401,
+            "error_type": "access_denied",
+            "body_json": {
+                "error": "access_denied",
+                "error_description": "The resource owner or authorization server denied the request.",
+                "hint": "Access token could not be verified"
+            },
+            "middleware_next_called": false,
+            "middleware_status": 401
+        },
+        {
+            "id": "resource-revoked-jti",
+            "jwt": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiJjbGllbnQtY29uZmlkZW50aWFsIiwianRpIjoianRpLXVzZXItMDAxIiwiaWF0IjoxNzY3MjI1NjAwLCJuYmYiOjE3NjcyMjU2MDAsImV4cCI6NDA3MDkwODgwMCwic3ViIjoidXNlci00MiIsInNjb3BlcyI6WyJyZWFkIiwid3JpdGUiXX0.TA-iFGipiZN5nfg1-bRYft8xGiG6Vgps-klBrsncMfiHkQQkJhZn99J3HnQLCfszPLtsJpw2VBIoxPBDZreTINDWRJci9lPABBEYuBo6qoZIYOoUjAQ8a2JuKw6ou9GsNMb2KC97Y-F3ZpH9yfsPAIkrumIr1RrySxqVeMqpguaTef19OFe7RyOdfXnq0JMor9SPU9fEHt4aK1qANSkmHtlpfZ8BNgd6Vt8eVjXFFSrqX0-xx01jQWhl0EPQ0DmSm_eZr8wucuyNWhBaB6t2PEeUU6oyKguBLzLqRJCqdU-bwBc0XMA7zf1g4SnmkfBpwwaiLolLiNt-rvxqZsEuhw",
+            "valid": false,
+            "status": 401,
+            "error_type": "access_denied",
+            "body_json": {
+                "error": "access_denied",
+                "error_description": "The resource owner or authorization server denied the request.",
+                "hint": "Access token has been revoked"
+            },
+            "middleware_next_called": false,
+            "middleware_status": 401
+        },
+        {
+            "id": "middleware-authorization-server",
+            "ok_status": 200,
+            "ok_next_called": true,
+            "err_status": 400,
+            "err_next_called": false,
+            "err_body_json": {
+                "error": "unsupported_grant_type",
+                "error_description": "The authorization grant type is not supported by the authorization server.",
+                "hint": "Check that all required parameters have been provided"
+            }
+        }
+    ]
+}

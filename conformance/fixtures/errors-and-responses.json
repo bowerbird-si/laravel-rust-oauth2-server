@@ -1,0 +1,506 @@
+{
+    "schema": 1,
+    "cases": [
+        {
+            "id": "err-unsupported-grant-type",
+            "factory": "unsupportedGrantType",
+            "error_type": "unsupported_grant_type",
+            "code": 2,
+            "http_status_method": 400,
+            "response_status": 400,
+            "has_redirect": false,
+            "hint": "Check that all required parameters have been provided",
+            "payload": {
+                "error": "unsupported_grant_type",
+                "error_description": "The authorization grant type is not supported by the authorization server.",
+                "hint": "Check that all required parameters have been provided"
+            },
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "unsupported_grant_type",
+                "error_description": "The authorization grant type is not supported by the authorization server.",
+                "hint": "Check that all required parameters have been provided"
+            }
+        },
+        {
+            "id": "err-invalid-request-default-hint",
+            "factory": "invalidRequest",
+            "error_type": "invalid_request",
+            "code": 3,
+            "http_status_method": 400,
+            "response_status": 400,
+            "has_redirect": false,
+            "hint": "Check the `grant_type` parameter",
+            "payload": {
+                "error": "invalid_request",
+                "error_description": "The request is missing a required parameter, includes an invalid parameter value, includes a parameter more than once, or is otherwise malformed.",
+                "hint": "Check the `grant_type` parameter"
+            },
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_request",
+                "error_description": "The request is missing a required parameter, includes an invalid parameter value, includes a parameter more than once, or is otherwise malformed.",
+                "hint": "Check the `grant_type` parameter"
+            }
+        },
+        {
+            "id": "err-invalid-request-custom-hint",
+            "factory": "invalidRequest",
+            "error_type": "invalid_request",
+            "code": 3,
+            "http_status_method": 400,
+            "response_status": 400,
+            "has_redirect": false,
+            "hint": "Code Verifier must follow the specifications of RFC-7636.",
+            "payload": {
+                "error": "invalid_request",
+                "error_description": "The request is missing a required parameter, includes an invalid parameter value, includes a parameter more than once, or is otherwise malformed.",
+                "hint": "Code Verifier must follow the specifications of RFC-7636."
+            },
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_request",
+                "error_description": "The request is missing a required parameter, includes an invalid parameter value, includes a parameter more than once, or is otherwise malformed.",
+                "hint": "Code Verifier must follow the specifications of RFC-7636."
+            }
+        },
+        {
+            "id": "err-invalid-client-no-auth-header",
+            "factory": "invalidClient",
+            "error_type": "invalid_client",
+            "code": 4,
+            "http_status_method": 401,
+            "response_status": 401,
+            "has_redirect": false,
+            "hint": null,
+            "payload": {
+                "error": "invalid_client",
+                "error_description": "Client authentication failed"
+            },
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_client",
+                "error_description": "Client authentication failed"
+            }
+        },
+        {
+            "id": "err-invalid-client-empty-auth-header",
+            "factory": "invalidClient",
+            "error_type": "invalid_client",
+            "code": 4,
+            "http_status_method": 401,
+            "response_status": 401,
+            "has_redirect": false,
+            "hint": null,
+            "payload": {
+                "error": "invalid_client",
+                "error_description": "Client authentication failed"
+            },
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_client",
+                "error_description": "Client authentication failed"
+            }
+        },
+        {
+            "id": "err-invalid-client-basic-auth-header",
+            "factory": "invalidClient",
+            "error_type": "invalid_client",
+            "code": 4,
+            "http_status_method": 401,
+            "response_status": 401,
+            "has_redirect": false,
+            "hint": null,
+            "payload": {
+                "error": "invalid_client",
+                "error_description": "Client authentication failed"
+            },
+            "headers": {
+                "content-type": "application/json",
+                "www-authenticate": "Basic realm=\"OAuth\""
+            },
+            "body_json": {
+                "error": "invalid_client",
+                "error_description": "Client authentication failed"
+            }
+        },
+        {
+            "id": "err-invalid-client-bearer-auth-header",
+            "factory": "invalidClient",
+            "error_type": "invalid_client",
+            "code": 4,
+            "http_status_method": 401,
+            "response_status": 401,
+            "has_redirect": false,
+            "hint": null,
+            "payload": {
+                "error": "invalid_client",
+                "error_description": "Client authentication failed"
+            },
+            "headers": {
+                "content-type": "application/json",
+                "www-authenticate": "Bearer realm=\"OAuth\""
+            },
+            "body_json": {
+                "error": "invalid_client",
+                "error_description": "Client authentication failed"
+            }
+        },
+        {
+            "id": "err-invalid-scope-empty",
+            "factory": "invalidScope",
+            "error_type": "invalid_scope",
+            "code": 5,
+            "http_status_method": 400,
+            "response_status": 400,
+            "has_redirect": false,
+            "hint": "Specify a scope in the request or set a default scope",
+            "payload": {
+                "error": "invalid_scope",
+                "error_description": "The requested scope is invalid, unknown, or malformed",
+                "hint": "Specify a scope in the request or set a default scope"
+            },
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_scope",
+                "error_description": "The requested scope is invalid, unknown, or malformed",
+                "hint": "Specify a scope in the request or set a default scope"
+            }
+        },
+        {
+            "id": "err-invalid-scope-named",
+            "factory": "invalidScope",
+            "error_type": "invalid_scope",
+            "code": 5,
+            "http_status_method": 400,
+            "response_status": 400,
+            "has_redirect": false,
+            "hint": "Check the `admin` scope",
+            "payload": {
+                "error": "invalid_scope",
+                "error_description": "The requested scope is invalid, unknown, or malformed",
+                "hint": "Check the `admin` scope"
+            },
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_scope",
+                "error_description": "The requested scope is invalid, unknown, or malformed",
+                "hint": "Check the `admin` scope"
+            }
+        },
+        {
+            "id": "err-invalid-scope-html-escaped",
+            "factory": "invalidScope",
+            "error_type": "invalid_scope",
+            "code": 5,
+            "http_status_method": 400,
+            "response_status": 400,
+            "has_redirect": false,
+            "hint": "Check the `&lt;script&gt;` scope",
+            "payload": {
+                "error": "invalid_scope",
+                "error_description": "The requested scope is invalid, unknown, or malformed",
+                "hint": "Check the `&lt;script&gt;` scope"
+            },
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_scope",
+                "error_description": "The requested scope is invalid, unknown, or malformed",
+                "hint": "Check the `&lt;script&gt;` scope"
+            }
+        },
+        {
+            "id": "err-invalid-scope-redirect-query",
+            "factory": "invalidScope",
+            "error_type": "invalid_scope",
+            "code": 5,
+            "http_status_method": 400,
+            "response_status": 302,
+            "has_redirect": true,
+            "hint": "Check the `unknown` scope",
+            "payload": {
+                "error": "invalid_scope",
+                "error_description": "The requested scope is invalid, unknown, or malformed",
+                "hint": "Check the `unknown` scope"
+            },
+            "headers": {
+                "location": "https://app.example.test/callback?state=xyz&error=invalid_scope&error_description=The+requested+scope+is+invalid%2C+unknown%2C+or+malformed&hint=Check+the+%60unknown%60+scope"
+            },
+            "body_json": null
+        },
+        {
+            "id": "err-invalid-scope-redirect-fragment",
+            "factory": "invalidScope",
+            "error_type": "invalid_scope",
+            "code": 5,
+            "http_status_method": 400,
+            "response_status": 302,
+            "has_redirect": true,
+            "hint": "Check the `unknown` scope",
+            "payload": {
+                "error": "invalid_scope",
+                "error_description": "The requested scope is invalid, unknown, or malformed",
+                "hint": "Check the `unknown` scope"
+            },
+            "headers": {
+                "location": "https://app.example.test/callback#state=xyz&error=invalid_scope&error_description=The+requested+scope+is+invalid%2C+unknown%2C+or+malformed&hint=Check+the+%60unknown%60+scope"
+            },
+            "body_json": null
+        },
+        {
+            "id": "err-invalid-credentials",
+            "factory": "invalidCredentials",
+            "error_type": "invalid_grant",
+            "code": 6,
+            "http_status_method": 400,
+            "response_status": 400,
+            "has_redirect": false,
+            "hint": null,
+            "payload": {
+                "error": "invalid_grant",
+                "error_description": "The user credentials were incorrect."
+            },
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_grant",
+                "error_description": "The user credentials were incorrect."
+            }
+        },
+        {
+            "id": "err-server-error",
+            "factory": "serverError",
+            "error_type": "server_error",
+            "code": 7,
+            "http_status_method": 500,
+            "response_status": 500,
+            "has_redirect": false,
+            "hint": null,
+            "payload": {
+                "error": "server_error",
+                "error_description": "The authorization server encountered an unexpected condition which prevented it from fulfilling the request: synthetic failure"
+            },
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "server_error",
+                "error_description": "The authorization server encountered an unexpected condition which prevented it from fulfilling the request: synthetic failure"
+            }
+        },
+        {
+            "id": "err-invalid-refresh-token",
+            "factory": "invalidRefreshToken",
+            "error_type": "invalid_grant",
+            "code": 8,
+            "http_status_method": 400,
+            "response_status": 400,
+            "has_redirect": false,
+            "hint": "Token has expired",
+            "payload": {
+                "error": "invalid_grant",
+                "error_description": "The refresh token is invalid.",
+                "hint": "Token has expired"
+            },
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_grant",
+                "error_description": "The refresh token is invalid.",
+                "hint": "Token has expired"
+            }
+        },
+        {
+            "id": "err-access-denied-json",
+            "factory": "accessDenied",
+            "error_type": "access_denied",
+            "code": 9,
+            "http_status_method": 401,
+            "response_status": 401,
+            "has_redirect": false,
+            "hint": "Missing \"Authorization\" header",
+            "payload": {
+                "error": "access_denied",
+                "error_description": "The resource owner or authorization server denied the request.",
+                "hint": "Missing \"Authorization\" header"
+            },
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "access_denied",
+                "error_description": "The resource owner or authorization server denied the request.",
+                "hint": "Missing \"Authorization\" header"
+            }
+        },
+        {
+            "id": "err-access-denied-redirect-query",
+            "factory": "accessDenied",
+            "error_type": "access_denied",
+            "code": 9,
+            "http_status_method": 401,
+            "response_status": 302,
+            "has_redirect": true,
+            "hint": "The user denied the request",
+            "payload": {
+                "error": "access_denied",
+                "error_description": "The resource owner or authorization server denied the request.",
+                "hint": "The user denied the request"
+            },
+            "headers": {
+                "location": "https://app.example.test/callback?state=abc&error=access_denied&error_description=The+resource+owner+or+authorization+server+denied+the+request.&hint=The+user+denied+the+request"
+            },
+            "body_json": null
+        },
+        {
+            "id": "err-access-denied-redirect-fragment",
+            "factory": "accessDenied",
+            "error_type": "access_denied",
+            "code": 9,
+            "http_status_method": 401,
+            "response_status": 302,
+            "has_redirect": true,
+            "hint": "The user denied the request",
+            "payload": {
+                "error": "access_denied",
+                "error_description": "The resource owner or authorization server denied the request.",
+                "hint": "The user denied the request"
+            },
+            "headers": {
+                "location": "https://app.example.test/callback#state=abc&error=access_denied&error_description=The+resource+owner+or+authorization+server+denied+the+request.&hint=The+user+denied+the+request"
+            },
+            "body_json": null
+        },
+        {
+            "id": "err-invalid-grant",
+            "factory": "invalidGrant",
+            "error_type": "invalid_grant",
+            "code": 10,
+            "http_status_method": 400,
+            "response_status": 400,
+            "has_redirect": false,
+            "hint": "Authorization code has expired",
+            "payload": {
+                "error": "invalid_grant",
+                "error_description": "The provided authorization grant (e.g., authorization code, resource owner credentials) or refresh token is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.",
+                "hint": "Authorization code has expired"
+            },
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_grant",
+                "error_description": "The provided authorization grant (e.g., authorization code, resource owner credentials) or refresh token is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.",
+                "hint": "Authorization code has expired"
+            }
+        },
+        {
+            "id": "err-expired-token",
+            "factory": "expiredToken",
+            "error_type": "expired_token",
+            "code": 11,
+            "http_status_method": 400,
+            "response_status": 400,
+            "has_redirect": false,
+            "hint": "device_code",
+            "payload": {
+                "error": "expired_token",
+                "error_description": "The `device_code` has expired and the device authorization session has concluded.",
+                "hint": "device_code"
+            },
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "expired_token",
+                "error_description": "The `device_code` has expired and the device authorization session has concluded.",
+                "hint": "device_code"
+            }
+        },
+        {
+            "id": "err-authorization-pending",
+            "factory": "authorizationPending",
+            "error_type": "authorization_pending",
+            "code": 12,
+            "http_status_method": 400,
+            "response_status": 400,
+            "has_redirect": false,
+            "hint": "",
+            "payload": {
+                "error": "authorization_pending",
+                "error_description": "The authorization request is still pending as the end user hasn't yet completed the user interaction steps. The client SHOULD repeat the Access Token Request to the token endpoint",
+                "hint": ""
+            },
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "authorization_pending",
+                "error_description": "The authorization request is still pending as the end user hasn't yet completed the user interaction steps. The client SHOULD repeat the Access Token Request to the token endpoint",
+                "hint": ""
+            }
+        },
+        {
+            "id": "err-slow-down",
+            "factory": "slowDown",
+            "error_type": "slow_down",
+            "code": 13,
+            "http_status_method": 400,
+            "response_status": 400,
+            "has_redirect": false,
+            "hint": "",
+            "payload": {
+                "error": "slow_down",
+                "error_description": "The authorization request is still pending and polling should continue, but the interval MUST be increased by 5 seconds for this and all subsequent requests.",
+                "hint": ""
+            },
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "slow_down",
+                "error_description": "The authorization request is still pending and polling should continue, but the interval MUST be increased by 5 seconds for this and all subsequent requests.",
+                "hint": ""
+            }
+        },
+        {
+            "id": "err-unauthorized-client",
+            "factory": "unauthorizedClient",
+            "error_type": "unauthorized_client",
+            "code": 14,
+            "http_status_method": 400,
+            "response_status": 400,
+            "has_redirect": false,
+            "hint": null,
+            "payload": {
+                "error": "unauthorized_client",
+                "error_description": "The authenticated client is not authorized to use this authorization grant type."
+            },
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "unauthorized_client",
+                "error_description": "The authenticated client is not authorized to use this authorization grant type."
+            }
+        }
+    ]
+}

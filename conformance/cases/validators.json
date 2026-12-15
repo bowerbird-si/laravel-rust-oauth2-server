@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "redirect_uri_cases": [
+    {
+      "id": "redirect-exact-single-match",
+      "allowed": "https://app.example.test/callback",
+      "candidate": "https://app.example.test/callback"
+    },
+    {
+      "id": "redirect-exact-multi-match-second",
+      "allowed": [
+        "https://app.example.test/callback",
+        "https://app.example.test/oauth/done"
+      ],
+      "candidate": "https://app.example.test/oauth/done"
+    },
+    {
+      "id": "redirect-prefix-rejected",
+      "allowed": "https://app.example.test/callback",
+      "candidate": "https://app.example.test/callback/extra"
+    },
+    {
+      "id": "redirect-query-extra-rejected",
+      "allowed": "https://app.example.test/callback",
+      "candidate": "https://app.example.test/callback?evil=1"
+    },
+    {
+      "id": "redirect-fragment-rejected",
+      "allowed": "https://app.example.test/callback",
+      "candidate": "https://app.example.test/callback#frag"
+    },
+    {
+      "id": "redirect-scheme-mismatch-rejected",
+      "allowed": "https://app.example.test/callback",
+      "candidate": "http://app.example.test/callback"
+    },
+    {
+      "id": "redirect-host-subdomain-rejected",
+      "allowed": "https://app.example.test/callback",
+      "candidate": "https://evil.app.example.test/callback"
+    },
+    {
+      "id": "redirect-userinfo-spoof-rejected",
+      "allowed": "https://app.example.test/callback",
+      "candidate": "https://app.example.test@evil.example.test/callback"
+    },
+    {
+      "id": "redirect-loopback-ipv4-different-port-allowed",
+      "allowed": "http://127.0.0.1/callback",
+      "candidate": "http://127.0.0.1:49152/callback"
+    },
+    {
+      "id": "redirect-loopback-ipv4-registered-port-replaced-allowed",
+      "allowed": "http://127.0.0.1:8080/callback",
+      "candidate": "http://127.0.0.1:51234/callback"
+    },
+    {
+      "id": "redirect-loopback-ipv4-path-mismatch-rejected",
+      "allowed": "http://127.0.0.1/callback",
+      "candidate": "http://127.0.0.1:49152/other"
+    },
+    {
+      "id": "redirect-loopback-ipv6-different-port-allowed",
+      "allowed": "http://[::1]/callback",
+      "candidate": "http://[::1]:55555/callback"
+    },
+    {
+      "id": "redirect-loopback-https-port-change-rejected",
+      "allowed": "https://127.0.0.1/callback",
+      "candidate": "https://127.0.0.1:49152/callback"
+    },
+    {
+      "id": "redirect-loopback-localhost-port-change-rejected",
+      "allowed": "http://localhost/callback",
+      "candidate": "http://localhost:49152/callback"
+    },
+    {
+      "id": "redirect-empty-candidate-rejected",
+      "allowed": "https://app.example.test/callback",
+      "candidate": ""
+    },
+    {
+      "id": "redirect-custom-scheme-exact-match",
+      "allowed": "myapp://oauth/callback",
+      "candidate": "myapp://oauth/callback"
+    }
+  ],
+  "pkce_cases": [
+    {
+      "id": "pkce-s256-rfc7636-valid",
+      "method": "S256",
+      "verifier": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
+      "challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+    },
+    {
+      "id": "pkce-s256-wrong-verifier",
+      "method": "S256",
+      "verifier": "wrong_verifier_with_valid_length_12345678901234567890",
+      "challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+    },
+    {
+      "id": "pkce-s256-padded-challenge-rejected",
+      "method": "S256",
+      "verifier": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
+      "challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM="
+    },
+    {
+      "id": "pkce-plain-valid",
+      "method": "plain",
+      "verifier": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
+      "challenge": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+    },
+    {
+      "id": "pkce-plain-mismatch",
+      "method": "plain",
+      "verifier": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
+      "challenge": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXl"
+    }
+  ]
+}

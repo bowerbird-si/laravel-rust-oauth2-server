@@ -1,0 +1,1286 @@
+{
+    "schema": 1,
+    "cases": [
+        {
+            "id": "authcode-authorize-public-s256-approved",
+            "kind": "authorize",
+            "status": 302,
+            "location_base": "https://app.example.test/callback",
+            "grant_type_id": "authorization_code",
+            "events": [],
+            "query_keys": [
+                "code",
+                "state"
+            ],
+            "state": "state-123",
+            "decrypted_code_fields": {
+                "client_id": "client-public",
+                "redirect_uri": "https://app.example.test/callback",
+                "scopes": [
+                    "read",
+                    "write"
+                ],
+                "user_id": "user-42",
+                "code_challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+                "code_challenge_method": "S256",
+                "has_auth_code_id": true,
+                "has_expire_time": true
+            }
+        },
+        {
+            "id": "authcode-authorize-public-plain-approved",
+            "kind": "authorize",
+            "status": 302,
+            "location_base": "https://app.example.test/callback",
+            "grant_type_id": "authorization_code",
+            "events": [],
+            "query_keys": [
+                "code",
+                "state"
+            ],
+            "state": "state-plain",
+            "decrypted_code_fields": {
+                "client_id": "client-public",
+                "redirect_uri": "https://app.example.test/callback",
+                "scopes": [
+                    "read"
+                ],
+                "user_id": "user-42",
+                "code_challenge": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
+                "code_challenge_method": "plain",
+                "has_auth_code_id": true,
+                "has_expire_time": true
+            }
+        },
+        {
+            "id": "authcode-authorize-public-missing-pkce-rejected",
+            "kind": "authorize",
+            "status": 400,
+            "error_type": "invalid_request",
+            "has_redirect": false,
+            "location": null,
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_request",
+                "error_description": "The request is missing a required parameter, includes an invalid parameter value, includes a parameter more than once, or is otherwise malformed.",
+                "hint": "Code challenge must be provided for public clients"
+            },
+            "events": []
+        },
+        {
+            "id": "authcode-authorize-public-pkce-disabled-allowed",
+            "kind": "authorize",
+            "status": 302,
+            "location_base": "https://app.example.test/callback",
+            "grant_type_id": "authorization_code",
+            "events": [],
+            "query_keys": [
+                "code"
+            ],
+            "decrypted_code_fields": {
+                "client_id": "client-public",
+                "redirect_uri": "https://app.example.test/callback",
+                "scopes": [
+                    "read"
+                ],
+                "user_id": "user-42",
+                "code_challenge": null,
+                "code_challenge_method": null,
+                "has_auth_code_id": true,
+                "has_expire_time": true
+            }
+        },
+        {
+            "id": "authcode-authorize-invalid-pkce-method",
+            "kind": "authorize",
+            "status": 400,
+            "error_type": "invalid_request",
+            "has_redirect": false,
+            "location": null,
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_request",
+                "error_description": "The request is missing a required parameter, includes an invalid parameter value, includes a parameter more than once, or is otherwise malformed.",
+                "hint": "Code challenge method must be one of `S256`, `plain`"
+            },
+            "events": []
+        },
+        {
+            "id": "authcode-authorize-malformed-code-challenge",
+            "kind": "authorize",
+            "status": 400,
+            "error_type": "invalid_request",
+            "has_redirect": false,
+            "location": null,
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_request",
+                "error_description": "The request is missing a required parameter, includes an invalid parameter value, includes a parameter more than once, or is otherwise malformed.",
+                "hint": "Code challenge must follow the specifications of RFC-7636."
+            },
+            "events": []
+        },
+        {
+            "id": "authcode-authorize-confidential-no-pkce-default-redirect",
+            "kind": "authorize",
+            "status": 302,
+            "location_base": "https://app.example.test/callback",
+            "grant_type_id": "authorization_code",
+            "events": [],
+            "query_keys": [
+                "code",
+                "state"
+            ],
+            "state": "state-conf",
+            "decrypted_code_fields": {
+                "client_id": "client-confidential",
+                "redirect_uri": null,
+                "scopes": [
+                    "read"
+                ],
+                "user_id": "user-42",
+                "code_challenge": null,
+                "code_challenge_method": null,
+                "has_auth_code_id": true,
+                "has_expire_time": true
+            }
+        },
+        {
+            "id": "authcode-authorize-user-denied",
+            "kind": "authorize",
+            "status": 302,
+            "error_type": "access_denied",
+            "has_redirect": true,
+            "location": "https://app.example.test/callback?state=state-deny&error=access_denied&error_description=The+resource+owner+or+authorization+server+denied+the+request.&hint=The+user+denied+the+request",
+            "headers": {
+                "location": "https://app.example.test/callback?state=state-deny&error=access_denied&error_description=The+resource+owner+or+authorization+server+denied+the+request.&hint=The+user+denied+the+request"
+            },
+            "body_json": null,
+            "events": []
+        },
+        {
+            "id": "authcode-authorize-missing-response-type",
+            "kind": "authorize",
+            "status": 400,
+            "error_type": "invalid_request",
+            "has_redirect": false,
+            "location": null,
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_request",
+                "error_description": "The request is missing a required parameter, includes an invalid parameter value, includes a parameter more than once, or is otherwise malformed.",
+                "hint": "Check the `response_type` parameter"
+            },
+            "events": []
+        },
+        {
+            "id": "authcode-authorize-unsupported-response-type",
+            "kind": "authorize",
+            "status": 400,
+            "error_type": "unsupported_grant_type",
+            "has_redirect": false,
+            "location": null,
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "unsupported_grant_type",
+                "error_description": "The authorization grant type is not supported by the authorization server.",
+                "hint": "Check that all required parameters have been provided"
+            },
+            "events": []
+        },
+        {
+            "id": "authcode-authorize-unknown-client",
+            "kind": "authorize",
+            "status": 401,
+            "error_type": "invalid_client",
+            "has_redirect": false,
+            "location": null,
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_client",
+                "error_description": "Client authentication failed"
+            },
+            "events": [
+                "client.authentication.failed"
+            ]
+        },
+        {
+            "id": "authcode-authorize-invalid-redirect-uri-no-redirect",
+            "kind": "authorize",
+            "status": 401,
+            "error_type": "invalid_client",
+            "has_redirect": false,
+            "location": null,
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_client",
+                "error_description": "Client authentication failed"
+            },
+            "events": [
+                "client.authentication.failed"
+            ]
+        },
+        {
+            "id": "authcode-authorize-multi-redirect-missing-uri-rejected",
+            "kind": "authorize",
+            "status": 401,
+            "error_type": "invalid_client",
+            "has_redirect": false,
+            "location": null,
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_client",
+                "error_description": "Client authentication failed"
+            },
+            "events": [
+                "client.authentication.failed"
+            ]
+        },
+        {
+            "id": "authcode-authorize-invalid-scope-redirects-with-state",
+            "kind": "authorize",
+            "status": 302,
+            "error_type": "invalid_scope",
+            "has_redirect": true,
+            "location": "https://app.example.test/callback?state=state-bad-scope&error=invalid_scope&error_description=The+requested+scope+is+invalid%2C+unknown%2C+or+malformed&hint=Check+the+%60nonexistent%60+scope",
+            "headers": {
+                "location": "https://app.example.test/callback?state=state-bad-scope&error=invalid_scope&error_description=The+requested+scope+is+invalid%2C+unknown%2C+or+malformed&hint=Check+the+%60nonexistent%60+scope"
+            },
+            "body_json": null,
+            "events": []
+        },
+        {
+            "id": "authcode-authorize-unauthorized-client-grant",
+            "kind": "authorize",
+            "status": 400,
+            "error_type": "unauthorized_client",
+            "has_redirect": false,
+            "location": null,
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "unauthorized_client",
+                "error_description": "The authenticated client is not authorized to use this authorization grant type."
+            },
+            "events": []
+        },
+        {
+            "id": "implicit-authorize-approved-fragment",
+            "kind": "authorize",
+            "status": 302,
+            "location_base": "https://app.example.test/callback",
+            "grant_type_id": "implicit",
+            "events": [],
+            "fragment_keys": [
+                "access_token",
+                "token_type",
+                "expires_in",
+                "state"
+            ],
+            "state": "state-imp",
+            "token_type": "Bearer",
+            "expires_in_approx": 3600,
+            "jwt_claims_summary": {
+                "alg": "RS256",
+                "aud": "client-public",
+                "sub": "user-42",
+                "scopes": [
+                    "read"
+                ],
+                "ttl": 3600
+            }
+        },
+        {
+            "id": "implicit-authorize-denied-fragment",
+            "kind": "authorize",
+            "status": 302,
+            "error_type": "access_denied",
+            "has_redirect": true,
+            "location": "https://app.example.test/callback#state=state-imp-deny&error=access_denied&error_description=The+resource+owner+or+authorization+server+denied+the+request.&hint=The+user+denied+the+request",
+            "headers": {
+                "location": "https://app.example.test/callback#state=state-imp-deny&error=access_denied&error_description=The+resource+owner+or+authorization+server+denied+the+request.&hint=The+user+denied+the+request"
+            },
+            "body_json": null,
+            "events": []
+        },
+        {
+            "id": "implicit-authorize-custom-query-delimiter",
+            "kind": "authorize",
+            "status": 302,
+            "location_base": "https://app.example.test/callback",
+            "grant_type_id": "implicit",
+            "events": [],
+            "query_keys": [
+                "access_token",
+                "token_type",
+                "expires_in",
+                "state"
+            ],
+            "state": "state-imp-q",
+            "token_type": "Bearer",
+            "expires_in_approx": 3600,
+            "jwt_claims_summary": {
+                "alg": "RS256",
+                "aud": "client-public",
+                "sub": "user-42",
+                "scopes": [
+                    "read"
+                ],
+                "ttl": 3600
+            }
+        },
+        {
+            "id": "token-unsupported-grant-type",
+            "kind": "token",
+            "status": 400,
+            "error_type": "unsupported_grant_type",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "unsupported_grant_type",
+                "error_description": "The authorization grant type is not supported by the authorization server.",
+                "hint": "Check that all required parameters have been provided"
+            },
+            "events": []
+        },
+        {
+            "id": "token-client-credentials-basic-auth",
+            "kind": "token",
+            "status": 200,
+            "headers": {
+                "cache-control": "no-store",
+                "content-type": "application/json; charset=UTF-8",
+                "pragma": "no-cache"
+            },
+            "token_type": "Bearer",
+            "expires_in_approx": 3600,
+            "has_refresh_token": false,
+            "jwt_claims_summary": {
+                "alg": "RS256",
+                "typ": "JWT",
+                "aud": "client-confidential",
+                "sub": "client-confidential",
+                "scopes": [
+                    "read",
+                    "write"
+                ],
+                "ttl": 3600
+            },
+            "events": [
+                "access_token.issued"
+            ],
+            "revoked_auth_codes": [],
+            "revoked_access_tokens": [],
+            "revoked_refresh_tokens": []
+        },
+        {
+            "id": "token-client-credentials-form-body-default-scope",
+            "kind": "token",
+            "status": 200,
+            "headers": {
+                "cache-control": "no-store",
+                "content-type": "application/json; charset=UTF-8",
+                "pragma": "no-cache"
+            },
+            "token_type": "Bearer",
+            "expires_in_approx": 3600,
+            "has_refresh_token": false,
+            "jwt_claims_summary": {
+                "alg": "RS256",
+                "typ": "JWT",
+                "aud": "client-confidential",
+                "sub": "client-confidential",
+                "scopes": [
+                    "read"
+                ],
+                "ttl": 3600
+            },
+            "events": [
+                "access_token.issued"
+            ],
+            "revoked_auth_codes": [],
+            "revoked_access_tokens": [],
+            "revoked_refresh_tokens": []
+        },
+        {
+            "id": "token-client-credentials-public-client-rejected",
+            "kind": "token",
+            "status": 401,
+            "error_type": "invalid_client",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_client",
+                "error_description": "Client authentication failed"
+            },
+            "events": [
+                "client.authentication.failed"
+            ]
+        },
+        {
+            "id": "token-client-credentials-wrong-secret-basic-www-auth",
+            "kind": "token",
+            "status": 401,
+            "error_type": "invalid_client",
+            "headers": {
+                "content-type": "application/json",
+                "www-authenticate": "Basic realm=\"OAuth\""
+            },
+            "body_json": {
+                "error": "invalid_client",
+                "error_description": "Client authentication failed"
+            },
+            "events": [
+                "client.authentication.failed"
+            ]
+        },
+        {
+            "id": "token-client-credentials-missing-secret",
+            "kind": "token",
+            "status": 400,
+            "error_type": "invalid_request",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_request",
+                "error_description": "The request is missing a required parameter, includes an invalid parameter value, includes a parameter more than once, or is otherwise malformed.",
+                "hint": "Check the `client_secret` parameter"
+            },
+            "events": []
+        },
+        {
+            "id": "token-client-credentials-invalid-scope",
+            "kind": "token",
+            "status": 400,
+            "error_type": "invalid_scope",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_scope",
+                "error_description": "The requested scope is invalid, unknown, or malformed",
+                "hint": "Check the `unknown` scope"
+            },
+            "events": []
+        },
+        {
+            "id": "token-authcode-public-s256-success",
+            "kind": "token",
+            "status": 200,
+            "headers": {
+                "cache-control": "no-store",
+                "content-type": "application/json; charset=UTF-8",
+                "pragma": "no-cache"
+            },
+            "token_type": "Bearer",
+            "expires_in_approx": 3600,
+            "has_refresh_token": true,
+            "jwt_claims_summary": {
+                "alg": "RS256",
+                "typ": "JWT",
+                "aud": "client-public",
+                "sub": "user-42",
+                "scopes": [
+                    "read",
+                    "write"
+                ],
+                "ttl": 3600
+            },
+            "events": [
+                "access_token.issued",
+                "refresh_token.issued"
+            ],
+            "revoked_auth_codes": [
+                "authcode-valid-s256-001"
+            ],
+            "revoked_access_tokens": [],
+            "revoked_refresh_tokens": [],
+            "decrypted_refresh_fields": {
+                "client_id": "client-public",
+                "scopes": [
+                    "read",
+                    "write"
+                ],
+                "user_id": "user-42",
+                "has_refresh_token_id": true,
+                "has_access_token_id": true,
+                "has_expire_time": true
+            }
+        },
+        {
+            "id": "token-authcode-public-s256-password-encryption-success",
+            "kind": "token",
+            "status": 200,
+            "headers": {
+                "cache-control": "no-store",
+                "content-type": "application/json; charset=UTF-8",
+                "pragma": "no-cache"
+            },
+            "token_type": "Bearer",
+            "expires_in_approx": 3600,
+            "has_refresh_token": true,
+            "jwt_claims_summary": {
+                "alg": "RS256",
+                "typ": "JWT",
+                "aud": "client-public",
+                "sub": "user-42",
+                "scopes": [
+                    "read",
+                    "write"
+                ],
+                "ttl": 3600
+            },
+            "events": [
+                "access_token.issued",
+                "refresh_token.issued"
+            ],
+            "revoked_auth_codes": [
+                "authcode-valid-s256-001"
+            ],
+            "revoked_access_tokens": [],
+            "revoked_refresh_tokens": [],
+            "decrypted_refresh_fields": {
+                "client_id": "client-public",
+                "scopes": [
+                    "read",
+                    "write"
+                ],
+                "user_id": "user-42",
+                "has_refresh_token_id": true,
+                "has_access_token_id": true,
+                "has_expire_time": true
+            }
+        },
+        {
+            "id": "token-authcode-public-plain-success",
+            "kind": "token",
+            "status": 200,
+            "headers": {
+                "cache-control": "no-store",
+                "content-type": "application/json; charset=UTF-8",
+                "pragma": "no-cache"
+            },
+            "token_type": "Bearer",
+            "expires_in_approx": 3600,
+            "has_refresh_token": true,
+            "jwt_claims_summary": {
+                "alg": "RS256",
+                "typ": "JWT",
+                "aud": "client-public",
+                "sub": "user-42",
+                "scopes": [
+                    "read"
+                ],
+                "ttl": 3600
+            },
+            "events": [
+                "access_token.issued",
+                "refresh_token.issued"
+            ],
+            "revoked_auth_codes": [
+                "authcode-valid-plain-001"
+            ],
+            "revoked_access_tokens": [],
+            "revoked_refresh_tokens": [],
+            "decrypted_refresh_fields": {
+                "client_id": "client-public",
+                "scopes": [
+                    "read"
+                ],
+                "user_id": "user-42",
+                "has_refresh_token_id": true,
+                "has_access_token_id": true,
+                "has_expire_time": true
+            }
+        },
+        {
+            "id": "token-authcode-public-missing-verifier",
+            "kind": "token",
+            "status": 400,
+            "error_type": "invalid_request",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_request",
+                "error_description": "The request is missing a required parameter, includes an invalid parameter value, includes a parameter more than once, or is otherwise malformed.",
+                "hint": "Check the `code_verifier` parameter"
+            },
+            "events": []
+        },
+        {
+            "id": "token-authcode-public-malformed-verifier",
+            "kind": "token",
+            "status": 400,
+            "error_type": "invalid_request",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_request",
+                "error_description": "The request is missing a required parameter, includes an invalid parameter value, includes a parameter more than once, or is otherwise malformed.",
+                "hint": "Code Verifier must follow the specifications of RFC-7636."
+            },
+            "events": []
+        },
+        {
+            "id": "token-authcode-public-wrong-verifier",
+            "kind": "token",
+            "status": 400,
+            "error_type": "invalid_grant",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_grant",
+                "error_description": "The provided authorization grant (e.g., authorization code, resource owner credentials) or refresh token is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.",
+                "hint": "Failed to verify `code_verifier`."
+            },
+            "events": []
+        },
+        {
+            "id": "token-authcode-pkce-downgrade-rejected",
+            "kind": "token",
+            "status": 400,
+            "error_type": "invalid_request",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_request",
+                "error_description": "The request is missing a required parameter, includes an invalid parameter value, includes a parameter more than once, or is otherwise malformed.",
+                "hint": "code_verifier received when no code_challenge is present"
+            },
+            "events": []
+        },
+        {
+            "id": "token-authcode-confidential-success",
+            "kind": "token",
+            "status": 200,
+            "headers": {
+                "cache-control": "no-store",
+                "content-type": "application/json; charset=UTF-8",
+                "pragma": "no-cache"
+            },
+            "token_type": "Bearer",
+            "expires_in_approx": 3600,
+            "has_refresh_token": true,
+            "jwt_claims_summary": {
+                "alg": "RS256",
+                "typ": "JWT",
+                "aud": "client-confidential",
+                "sub": "user-42",
+                "scopes": [
+                    "read"
+                ],
+                "ttl": 3600
+            },
+            "events": [
+                "access_token.issued",
+                "refresh_token.issued"
+            ],
+            "revoked_auth_codes": [
+                "authcode-valid-conf-001"
+            ],
+            "revoked_access_tokens": [],
+            "revoked_refresh_tokens": [],
+            "decrypted_refresh_fields": {
+                "client_id": "client-confidential",
+                "scopes": [
+                    "read"
+                ],
+                "user_id": "user-42",
+                "has_refresh_token_id": true,
+                "has_access_token_id": true,
+                "has_expire_time": true
+            }
+        },
+        {
+            "id": "token-authcode-expired",
+            "kind": "token",
+            "status": 400,
+            "error_type": "invalid_grant",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_grant",
+                "error_description": "The provided authorization grant (e.g., authorization code, resource owner credentials) or refresh token is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.",
+                "hint": "Authorization code has expired"
+            },
+            "events": []
+        },
+        {
+            "id": "token-authcode-revoked",
+            "kind": "token",
+            "status": 400,
+            "error_type": "invalid_grant",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_grant",
+                "error_description": "The provided authorization grant (e.g., authorization code, resource owner credentials) or refresh token is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.",
+                "hint": "Authorization code has been revoked"
+            },
+            "events": []
+        },
+        {
+            "id": "token-authcode-wrong-client",
+            "kind": "token",
+            "status": 400,
+            "error_type": "invalid_request",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_request",
+                "error_description": "The request is missing a required parameter, includes an invalid parameter value, includes a parameter more than once, or is otherwise malformed.",
+                "hint": "Authorization code was not issued to this client"
+            },
+            "events": []
+        },
+        {
+            "id": "token-authcode-wrong-redirect-uri",
+            "kind": "token",
+            "status": 400,
+            "error_type": "invalid_request",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_request",
+                "error_description": "The request is missing a required parameter, includes an invalid parameter value, includes a parameter more than once, or is otherwise malformed.",
+                "hint": "Invalid redirect URI"
+            },
+            "events": []
+        },
+        {
+            "id": "token-authcode-missing-redirect-uri",
+            "kind": "token",
+            "status": 400,
+            "error_type": "invalid_request",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_request",
+                "error_description": "The request is missing a required parameter, includes an invalid parameter value, includes a parameter more than once, or is otherwise malformed.",
+                "hint": "Check the `redirect_uri` parameter"
+            },
+            "events": []
+        },
+        {
+            "id": "token-authcode-corrupted-ciphertext",
+            "kind": "token",
+            "status": 400,
+            "error_type": "invalid_grant",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_grant",
+                "error_description": "The provided authorization grant (e.g., authorization code, resource owner credentials) or refresh token is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.",
+                "hint": "Cannot validate the provided authorization code"
+            },
+            "events": []
+        },
+        {
+            "id": "token-refresh-rotation-success",
+            "kind": "token",
+            "status": 200,
+            "headers": {
+                "cache-control": "no-store",
+                "content-type": "application/json; charset=UTF-8",
+                "pragma": "no-cache"
+            },
+            "token_type": "Bearer",
+            "expires_in_approx": 3600,
+            "has_refresh_token": true,
+            "jwt_claims_summary": {
+                "alg": "RS256",
+                "typ": "JWT",
+                "aud": "client-confidential",
+                "sub": "user-42",
+                "scopes": [
+                    "read",
+                    "write"
+                ],
+                "ttl": 3600
+            },
+            "events": [
+                "access_token.issued",
+                "refresh_token.issued"
+            ],
+            "revoked_auth_codes": [],
+            "revoked_access_tokens": [
+                "access-old-001"
+            ],
+            "revoked_refresh_tokens": [
+                "refresh-valid-001"
+            ],
+            "decrypted_refresh_fields": {
+                "client_id": "client-confidential",
+                "scopes": [
+                    "read",
+                    "write"
+                ],
+                "user_id": "user-42",
+                "has_refresh_token_id": true,
+                "has_access_token_id": true,
+                "has_expire_time": true
+            }
+        },
+        {
+            "id": "token-refresh-no-revoke-old",
+            "kind": "token",
+            "status": 200,
+            "headers": {
+                "cache-control": "no-store",
+                "content-type": "application/json; charset=UTF-8",
+                "pragma": "no-cache"
+            },
+            "token_type": "Bearer",
+            "expires_in_approx": 3600,
+            "has_refresh_token": true,
+            "jwt_claims_summary": {
+                "alg": "RS256",
+                "typ": "JWT",
+                "aud": "client-confidential",
+                "sub": "user-42",
+                "scopes": [
+                    "read",
+                    "write"
+                ],
+                "ttl": 3600
+            },
+            "events": [
+                "access_token.issued",
+                "refresh_token.issued"
+            ],
+            "revoked_auth_codes": [],
+            "revoked_access_tokens": [
+                "access-old-001"
+            ],
+            "revoked_refresh_tokens": [],
+            "decrypted_refresh_fields": {
+                "client_id": "client-confidential",
+                "scopes": [
+                    "read",
+                    "write"
+                ],
+                "user_id": "user-42",
+                "has_refresh_token_id": true,
+                "has_access_token_id": true,
+                "has_expire_time": true
+            }
+        },
+        {
+            "id": "token-refresh-scope-narrowing",
+            "kind": "token",
+            "status": 200,
+            "headers": {
+                "cache-control": "no-store",
+                "content-type": "application/json; charset=UTF-8",
+                "pragma": "no-cache"
+            },
+            "token_type": "Bearer",
+            "expires_in_approx": 3600,
+            "has_refresh_token": true,
+            "jwt_claims_summary": {
+                "alg": "RS256",
+                "typ": "JWT",
+                "aud": "client-confidential",
+                "sub": "user-42",
+                "scopes": [
+                    "read"
+                ],
+                "ttl": 3600
+            },
+            "events": [
+                "access_token.issued",
+                "refresh_token.issued"
+            ],
+            "revoked_auth_codes": [],
+            "revoked_access_tokens": [
+                "access-old-001"
+            ],
+            "revoked_refresh_tokens": [
+                "refresh-valid-001"
+            ],
+            "decrypted_refresh_fields": {
+                "client_id": "client-confidential",
+                "scopes": [
+                    "read"
+                ],
+                "user_id": "user-42",
+                "has_refresh_token_id": true,
+                "has_access_token_id": true,
+                "has_expire_time": true
+            }
+        },
+        {
+            "id": "token-refresh-scope-escalation-rejected",
+            "kind": "token",
+            "status": 400,
+            "error_type": "invalid_scope",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_scope",
+                "error_description": "The requested scope is invalid, unknown, or malformed",
+                "hint": "Check the `admin` scope"
+            },
+            "events": []
+        },
+        {
+            "id": "token-refresh-expired",
+            "kind": "token",
+            "status": 400,
+            "error_type": "invalid_grant",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_grant",
+                "error_description": "The refresh token is invalid.",
+                "hint": "Token has expired"
+            },
+            "events": []
+        },
+        {
+            "id": "token-refresh-revoked",
+            "kind": "token",
+            "status": 400,
+            "error_type": "invalid_grant",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_grant",
+                "error_description": "The refresh token is invalid.",
+                "hint": "Token has been revoked"
+            },
+            "events": []
+        },
+        {
+            "id": "token-refresh-wrong-client",
+            "kind": "token",
+            "status": 400,
+            "error_type": "invalid_grant",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_grant",
+                "error_description": "The refresh token is invalid.",
+                "hint": "Token is not linked to client"
+            },
+            "events": [
+                "refresh_token.client.failed"
+            ]
+        },
+        {
+            "id": "token-refresh-corrupted",
+            "kind": "token",
+            "status": 400,
+            "error_type": "invalid_grant",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_grant",
+                "error_description": "The refresh token is invalid.",
+                "hint": "Cannot decrypt the refresh token"
+            },
+            "events": []
+        },
+        {
+            "id": "token-password-success",
+            "kind": "token",
+            "status": 200,
+            "headers": {
+                "cache-control": "no-store",
+                "content-type": "application/json; charset=UTF-8",
+                "pragma": "no-cache"
+            },
+            "token_type": "Bearer",
+            "expires_in_approx": 3600,
+            "has_refresh_token": true,
+            "jwt_claims_summary": {
+                "alg": "RS256",
+                "typ": "JWT",
+                "aud": "client-confidential",
+                "sub": "user-42",
+                "scopes": [
+                    "read"
+                ],
+                "ttl": 3600
+            },
+            "events": [
+                "access_token.issued",
+                "refresh_token.issued"
+            ],
+            "revoked_auth_codes": [],
+            "revoked_access_tokens": [],
+            "revoked_refresh_tokens": [],
+            "decrypted_refresh_fields": {
+                "client_id": "client-confidential",
+                "scopes": [
+                    "read"
+                ],
+                "user_id": "user-42",
+                "has_refresh_token_id": true,
+                "has_access_token_id": true,
+                "has_expire_time": true
+            }
+        },
+        {
+            "id": "token-password-invalid-credentials",
+            "kind": "token",
+            "status": 400,
+            "error_type": "invalid_grant",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_grant",
+                "error_description": "The user credentials were incorrect."
+            },
+            "events": [
+                "user.authentication.failed"
+            ]
+        },
+        {
+            "id": "token-password-missing-username",
+            "kind": "token",
+            "status": 400,
+            "error_type": "invalid_request",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_request",
+                "error_description": "The request is missing a required parameter, includes an invalid parameter value, includes a parameter more than once, or is otherwise malformed.",
+                "hint": "Check the `username` parameter"
+            },
+            "events": []
+        },
+        {
+            "id": "token-password-missing-password",
+            "kind": "token",
+            "status": 400,
+            "error_type": "invalid_request",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_request",
+                "error_description": "The request is missing a required parameter, includes an invalid parameter value, includes a parameter more than once, or is otherwise malformed.",
+                "hint": "Check the `password` parameter"
+            },
+            "events": []
+        },
+        {
+            "id": "device-authorize-default",
+            "kind": "device_authorize",
+            "status": 200,
+            "headers": {
+                "cache-control": "no-store",
+                "content-type": "application/json; charset=UTF-8",
+                "pragma": "no-cache"
+            },
+            "keys": [
+                "device_code",
+                "user_code",
+                "verification_uri",
+                "expires_in"
+            ],
+            "verification_uri": "https://auth.example.test/device",
+            "user_code_length": 8,
+            "user_code_charset_valid": true,
+            "device_code_length": 80,
+            "expires_in_approx": 600,
+            "has_interval": false,
+            "interval": null,
+            "has_verification_uri_complete": false,
+            "verification_uri_complete_matches_pattern": null
+        },
+        {
+            "id": "device-authorize-with-interval-and-complete-uri",
+            "kind": "device_authorize",
+            "status": 200,
+            "headers": {
+                "cache-control": "no-store",
+                "content-type": "application/json; charset=UTF-8",
+                "pragma": "no-cache"
+            },
+            "keys": [
+                "device_code",
+                "user_code",
+                "verification_uri",
+                "expires_in",
+                "verification_uri_complete",
+                "interval"
+            ],
+            "verification_uri": "https://auth.example.test/device",
+            "user_code_length": 8,
+            "user_code_charset_valid": true,
+            "device_code_length": 80,
+            "expires_in_approx": 600,
+            "has_interval": true,
+            "interval": 5,
+            "has_verification_uri_complete": true,
+            "verification_uri_complete_matches_pattern": true
+        },
+        {
+            "id": "device-authorize-missing-client-id",
+            "kind": "device_authorize",
+            "status": 400,
+            "error_type": "invalid_request",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_request",
+                "error_description": "The request is missing a required parameter, includes an invalid parameter value, includes a parameter more than once, or is otherwise malformed.",
+                "hint": "Check the `client_id` parameter"
+            }
+        },
+        {
+            "id": "device-token-pending",
+            "kind": "device_token",
+            "status": 400,
+            "error_type": "authorization_pending",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "authorization_pending",
+                "error_description": "The authorization request is still pending as the end user hasn't yet completed the user interaction steps. The client SHOULD repeat the Access Token Request to the token endpoint",
+                "hint": ""
+            },
+            "events": []
+        },
+        {
+            "id": "device-token-slow-down",
+            "kind": "device_token",
+            "status": 400,
+            "error_type": "slow_down",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "slow_down",
+                "error_description": "The authorization request is still pending and polling should continue, but the interval MUST be increased by 5 seconds for this and all subsequent requests.",
+                "hint": ""
+            },
+            "events": []
+        },
+        {
+            "id": "device-token-expired",
+            "kind": "device_token",
+            "status": 400,
+            "error_type": "expired_token",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "expired_token",
+                "error_description": "The `device_code` has expired and the device authorization session has concluded.",
+                "hint": "device_code"
+            },
+            "events": []
+        },
+        {
+            "id": "device-token-revoked",
+            "kind": "device_token",
+            "status": 400,
+            "error_type": "invalid_request",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_request",
+                "error_description": "The request is missing a required parameter, includes an invalid parameter value, includes a parameter more than once, or is otherwise malformed.",
+                "hint": "Device code has been revoked"
+            },
+            "events": []
+        },
+        {
+            "id": "device-token-wrong-client",
+            "kind": "device_token",
+            "status": 400,
+            "error_type": "invalid_request",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "invalid_request",
+                "error_description": "The request is missing a required parameter, includes an invalid parameter value, includes a parameter more than once, or is otherwise malformed.",
+                "hint": "Device code was not issued to this client"
+            },
+            "events": []
+        },
+        {
+            "id": "device-token-denied",
+            "kind": "device_token",
+            "status": 401,
+            "error_type": "access_denied",
+            "headers": {
+                "content-type": "application/json"
+            },
+            "body_json": {
+                "error": "access_denied",
+                "error_description": "The resource owner or authorization server denied the request."
+            },
+            "events": []
+        },
+        {
+            "id": "device-token-approved-success",
+            "kind": "device_token",
+            "status": 200,
+            "headers": {
+                "cache-control": "no-store",
+                "content-type": "application/json; charset=UTF-8",
+                "pragma": "no-cache"
+            },
+            "token_type": "Bearer",
+            "has_refresh_token": true,
+            "jwt_claims_summary": {
+                "alg": "RS256",
+                "aud": "client-public",
+                "sub": "user-42",
+                "scopes": [
+                    "read"
+                ]
+            },
+            "device_code_revoked": true,
+            "events": [
+                "access_token.issued",
+                "refresh_token.issued"
+            ]
+        }
+    ]
+}
