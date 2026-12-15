@@ -1,0 +1,13 @@
+{
+    "name": "bowerbird-si/laravel-rust-oauth2-server-conformance",
+    "description": "The PHP oracle for laravel-rust-oauth2-server's conformance fixtures.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "league/oauth2-server": "9.5.0"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
