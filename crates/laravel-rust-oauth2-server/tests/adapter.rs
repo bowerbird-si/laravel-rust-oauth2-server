@@ -245,3 +245,46 @@ async fn provider_configuration_at_boot() {
         );
     }
 }
+
+#[tokio::test]
+async fn verification_only_boot() {
+    for mode in ["verify", "issue", "missing_repositories", "disabled"] {
+        let access = Arc::new(InMemoryAccessTokenRepository::new());
+        let provider = match mode {
+            "verify" => OAuth2ServerServiceProvider::verification_only(access),
+            "missing_repositories" => {
+                OAuth2ServerServiceProvider::verification_only(access).with_client_credentials_grant(true)
+            }
+            _ => OAuth2ServerServiceProvider::new(
+                Arc::new(InMemoryClientRepository::new()),
+                access,
+                Arc::new(InMemoryScopeRepository::from_identifiers(["read"])),
+            )
+            .with_client_credentials_grant(mode == "issue"),
+        };
+        let keys = load_keys();
+        let app = Application::configure()
+            .replace_env(
+                [
+                    ("APP_ENV", "testing"),
+                    ("APP_KEY", "01234567890123456789012345678901"),
+                    ("OAUTH2_PUBLIC_KEY", keys["rsa2048_public_pem"].as_str().unwrap()),
+                ]
+                .into_iter()
+                .collect(),
+            )
+            .with_providers(|providers| {
+                providers.add(provider);
+            })
+            .create();
+        match mode {
+            "issue" => assert!(app.boot().await.unwrap_err().to_string().contains("private key")),
+            "missing_repositories" => {
+                assert!(app.boot().await.unwrap_err().to_string().contains("repositories"))
+            }
+            _ => {
+                app.boot().await.unwrap();
+            }
+        }
+    }
+}

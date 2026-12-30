@@ -149,7 +149,7 @@ pub trait UserRepository: Send + Sync {
 
 /// Device code persistence trait corresponding to PHP's `DeviceCodeRepositoryInterface`.
 pub trait DeviceCodeRepository: Send + Sync {
-    /// Atomically update only pending poll time and interval. Return whether the poll was early.
+    /// Atomically update only pending poll time and interval. Compare whole seconds and return whether the poll was early.
     fn poll_device_code<'a>(
         &'a self,
         id: &'a str,

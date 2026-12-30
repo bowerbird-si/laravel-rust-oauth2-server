@@ -209,7 +209,7 @@ impl GrantType for DeviceCodeGrant {
         device_code: &'a str,
         user_id: &'a str,
         user_approved: bool,
-        _now: i64,
+        now: i64,
     ) -> RepoFuture<'a, Result<(), OAuthServerError>> {
         Box::pin(async move {
             if user_id.is_empty() {
@@ -221,7 +221,7 @@ impl GrantType for DeviceCodeGrant {
 
             if !self
                 .device_codes
-                .decide_device_code(device_code, user_id, user_approved, _now)
+                .decide_device_code(device_code, user_id, user_approved, now)
                 .await
                 .map_err(map_repo_err)?
             {

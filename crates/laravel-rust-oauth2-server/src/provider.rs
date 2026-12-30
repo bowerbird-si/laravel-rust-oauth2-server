@@ -23,9 +23,9 @@ use crate::config::OAuth2ServerConfig;
 #[non_exhaustive]
 pub struct OAuth2ServerServiceProvider {
     config: Option<OAuth2ServerConfig>,
-    clients: Arc<dyn ClientRepository>,
+    clients: Option<Arc<dyn ClientRepository>>,
     access_tokens: Arc<dyn AccessTokenRepository>,
-    scopes: Arc<dyn ScopeRepository>,
+    scopes: Option<Arc<dyn ScopeRepository>>,
     auth_codes: Option<Arc<dyn AuthCodeRepository>>,
     refresh_tokens: Option<Arc<dyn RefreshTokenRepository>>,
     users: Option<Arc<dyn UserRepository>>,
@@ -49,15 +49,26 @@ impl OAuth2ServerServiceProvider {
         scopes: Arc<dyn ScopeRepository>,
     ) -> Self {
         Self {
+            clients: Some(clients),
+            scopes: Some(scopes),
+            enable_client_credentials: true,
+            ..Self::verification_only(access_tokens)
+        }
+    }
+
+    /// Registers only a resource server. Supply the issuer's public key in the configuration.
+    #[must_use]
+    pub fn verification_only(access_tokens: Arc<dyn AccessTokenRepository>) -> Self {
+        Self {
             config: None,
-            clients,
+            clients: None,
             access_tokens,
-            scopes,
+            scopes: None,
             auth_codes: None,
             refresh_tokens: None,
             users: None,
             device_codes: None,
-            enable_client_credentials: true,
+            enable_client_credentials: false,
             enable_implicit_legacy: false,
             implicit_query_delimiter: '#',
             device_include_interval: false,
@@ -157,31 +168,12 @@ impl OAuth2ServerServiceProvider {
         self.extra_params = Some(provider);
         self
     }
-}
-
-fn framework_err(msg: impl Into<String>) -> laravel::Error {
-    laravel::Error::msg(msg.into())
-}
-
-#[derive(Clone)]
-struct ConfigFailure(String);
-impl ServiceProvider for OAuth2ServerServiceProvider {
-    fn config(&self, config: &mut Config, env: &Env) {
-        let resolved = self
-            .config
-            .clone()
-            .map_or_else(|| OAuth2ServerConfig::from_env(env), Ok);
-        match resolved {
-            Ok(cfg) => {
-                config.set(cfg);
-            }
-            Err(e) => {
-                config.set(ConfigFailure(e.to_string()));
-            }
-        }
+    fn has_grants(&self) -> bool {
+        // Code, device and password grants also enable refresh.
+        self.enable_client_credentials || self.enable_implicit_legacy || self.refresh_tokens.is_some()
     }
 
-    fn register(&self, app: &mut Registrar) {
+    fn register_authorization_server(&self, app: &mut Registrar) {
         let clients = self.clients.clone();
         let access_tokens = self.access_tokens.clone();
         let scopes = self.scopes.clone();
@@ -214,6 +206,11 @@ impl ServiceProvider for OAuth2ServerServiceProvider {
                     .get::<OAuth2ServerConfig>()
                     .ok_or_else(|| framework_err("missing OAuth2ServerConfig"))?;
 
+                let (Some(clients), Some(scopes)) = (clients, scopes) else {
+                    return Err(framework_err(
+                        "OAuth2 grants require client and scope repositories",
+                    ));
+                };
                 let private_key = cfg
                     .load_private_key()
                     .map_err(|e| framework_err(format!("invalid OAuth2 private key: {e}")))?;
@@ -305,6 +302,35 @@ impl ServiceProvider for OAuth2ServerServiceProvider {
                 Ok(server)
             }
         });
+    }
+}
+
+fn framework_err(msg: impl Into<String>) -> laravel::Error {
+    laravel::Error::msg(msg.into())
+}
+
+#[derive(Clone)]
+struct ConfigFailure(String);
+impl ServiceProvider for OAuth2ServerServiceProvider {
+    fn config(&self, config: &mut Config, env: &Env) {
+        let resolved = self
+            .config
+            .clone()
+            .map_or_else(|| OAuth2ServerConfig::from_env(env), Ok);
+        match resolved {
+            Ok(cfg) => {
+                config.set(cfg);
+            }
+            Err(e) => {
+                config.set(ConfigFailure(e.to_string()));
+            }
+        }
+    }
+
+    fn register(&self, app: &mut Registrar) {
+        if self.has_grants() {
+            self.register_authorization_server(app);
+        }
 
         let access_tokens_rs = self.access_tokens.clone();
         let clock_rs = self.clock.clone();
@@ -335,7 +361,9 @@ impl ServiceProvider for OAuth2ServerServiceProvider {
         if let Some(error) = app.config().get::<ConfigFailure>() {
             return Err(framework_err(error.0.clone()));
         }
-        app.resolve::<AuthorizationServer>().await?;
+        if self.has_grants() {
+            app.resolve::<AuthorizationServer>().await?;
+        }
         app.resolve::<ResourceServer>().await?;
         Ok(())
     }

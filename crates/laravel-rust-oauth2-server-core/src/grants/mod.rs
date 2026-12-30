@@ -179,9 +179,9 @@ pub trait GrantType: Send + Sync {
         device_code: &'a str,
         user_id: &'a str,
         user_approved: bool,
-        _now: i64,
+        now: i64,
     ) -> RepoFuture<'a, Result<(), OAuthServerError>> {
-        let _ = (device_code, user_id, user_approved);
+        let _ = (device_code, user_id, user_approved, now);
         Box::pin(async { Err(OAuthServerError::unsupported_grant_type()) })
     }
 }
