@@ -411,6 +411,9 @@ fn html_escape_quotes(input: &str) -> String {
 #[derive(Debug, thiserror::Error)]
 #[non_exhaustive]
 pub enum CryptoError {
+    /// Invalid configuration entry, identified without its value.
+    #[error("invalid configuration: {0}")]
+    InvalidSetting(&'static str),
     /// Key material could not be parsed or failed cryptographic validation.
     #[error("invalid cryptographic key")]
     InvalidKey,

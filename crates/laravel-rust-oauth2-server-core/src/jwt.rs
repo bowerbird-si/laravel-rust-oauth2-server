@@ -258,6 +258,7 @@ pub fn verify_access_token(
     let sub = claims
         .get("sub")
         .and_then(Value::as_str)
+        .filter(|s| !s.is_empty())
         .ok_or_else(|| OAuthServerError::access_denied(Some("Access token could not be verified"), None))?
         .to_owned();
 

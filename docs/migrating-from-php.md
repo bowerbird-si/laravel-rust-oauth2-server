@@ -96,3 +96,7 @@ A JWT expires at `exp` plus any configured leeway. Authorization codes, device c
 Like league/oauth2-server 9.5.0, this package validates bearer tokens locally and checks revocation in the repository. It does not expose an RFC 7662 introspection endpoint.
 
 The resource server requires the `Bearer` scheme and an `exp` claim by default. PHP also accepts a bare signed JWT and allows a missing `exp`. For legacy tokens without `exp`, use `allow_tokens_without_exp(true)`.
+
+## Device decisions and token history
+
+Only the first decision on a pending, unexpired device code counts. Polls cannot overwrite consent. PHP 9.5.0 permits replacing decisions. The encrypted payload format stays the same. Import token history separately if replay must revoke descendants created by another issuer. A refresh token without history starts a family on first rotation. See [storage requirements](security.md).

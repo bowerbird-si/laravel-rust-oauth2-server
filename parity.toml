@@ -340,7 +340,7 @@ tests = [
 id = "grant.device_code_token"
 upstream = "DeviceCodeGrant::respondToAccessTokenRequest RFC 8628 polling with authorization_pending, slow_down, expired_token, access_denied, and token issuance"
 status = "diverged"
-reason = "Each early poll increases the interval by five seconds up to 300 seconds for RFC 8628 backoff. Denial revokes the code."
+reason = "Each early poll increases the interval by five seconds up to 300 seconds for RFC 8628 backoff. Only the first decision on a pending, unexpired device code counts. Polls cannot overwrite consent. A poll after denial revokes the code."
 core = true
 tests = [
   "crates/laravel-rust-oauth2-server-core/tests/conformance.rs::grants_conformance",

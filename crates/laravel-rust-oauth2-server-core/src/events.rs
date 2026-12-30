@@ -20,6 +20,15 @@ pub const EVENT_REFRESH_TOKEN_ISSUED: &str = "refresh_token.issued";
 #[derive(Clone, Debug)]
 #[non_exhaustive]
 pub enum OAuthEvent {
+    /// A revoked refresh token was presented again.
+    RefreshTokenReused {
+        /// Refresh token identifier.
+        token_id: String,
+        /// Resource owner identifier.
+        user_id: Option<String>,
+        /// Client identifier.
+        client_id: String,
+    },
     /// Emitted when client lookup, secret check, or redirect URI validation fails.
     ClientAuthenticationFailed {
         /// Request that triggered the failure.
@@ -56,6 +65,7 @@ impl OAuthEvent {
     #[must_use]
     pub const fn name(&self) -> &'static str {
         match self {
+            Self::RefreshTokenReused { .. } => "refresh_token.reused",
             Self::ClientAuthenticationFailed { .. } => EVENT_CLIENT_AUTHENTICATION_FAILED,
             Self::UserAuthenticationFailed { .. } => EVENT_USER_AUTHENTICATION_FAILED,
             Self::RefreshTokenClientFailed { .. } => EVENT_REFRESH_TOKEN_CLIENT_FAILED,

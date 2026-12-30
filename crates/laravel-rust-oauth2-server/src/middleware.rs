@@ -26,7 +26,10 @@ impl Middleware for LaravelResourceServerMiddleware {
     async fn handle(&self, mut request: Request, next: Next) -> laravel::Result<Response> {
         request.extensions_mut().remove::<OAuthTokenAttributes>();
         let server = laravel::container::resolve::<ResourceServer>().await?;
-        let oauth_req = to_oauth_request(&request);
+        let oauth_req = match crate::http::convert(&request, false) {
+            Ok(req) => req,
+            Err(e) => return Ok(error_to_response(&e, false)),
+        };
         match server.validate_authenticated_request(&oauth_req).await {
             Ok(validated) => {
                 if let Some(attrs) = validated.oauth_attributes().cloned() {
@@ -58,9 +61,17 @@ impl LaravelAuthorizationServerMiddleware {
 
 impl Middleware for LaravelAuthorizationServerMiddleware {
     async fn handle(&self, mut request: Request, _next: Next) -> laravel::Result<Response> {
-        let _ = request.load_input().await;
+        if request.load_input().await.is_err() {
+            return Ok(error_to_response(
+                &OAuthServerError::invalid_request("body", None),
+                false,
+            ));
+        }
         let server = laravel::container::resolve::<AuthorizationServer>().await?;
-        let oauth_req = to_oauth_request(&request);
+        let oauth_req = match to_oauth_request(&request) {
+            Ok(req) => req,
+            Err(e) => return Ok(error_to_response(&e, false)),
+        };
         match server.respond_to_access_token_request(&oauth_req).await {
             Ok(resp) => Ok(from_oauth_response(resp)),
             Err(err) => Ok(error_to_response(&err, false)),

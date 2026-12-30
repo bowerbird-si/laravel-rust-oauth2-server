@@ -146,6 +146,8 @@ Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/larav
 
 ## Differences from PHP
 
+- Only the first decision on a pending, unexpired device code counts. Polls cannot overwrite consent.
+
 - The resource server requires the `Bearer` scheme and an `exp` claim by default. PHP also accepts a bare signed JWT and allows a missing `exp`. For legacy tokens without `exp`, use `allow_tokens_without_exp(true)`.
 
 - Loopback redirects may vary only in the numeric port. Register a literal HTTP loopback address and preserve the path and query bytes.
@@ -172,7 +174,7 @@ See the [guide](docs/index.md) and [configuration reference](docs/configuration.
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-18 tests · 125 PHP fixtures · 4 fuzz targets (counted by `kit readme`)
+22 tests · 125 PHP fixtures · 4 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

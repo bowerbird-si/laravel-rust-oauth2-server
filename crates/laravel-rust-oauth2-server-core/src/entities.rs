@@ -176,7 +176,7 @@ impl AccessToken {
 }
 
 /// Authorization code entity corresponding to PHP's `AuthCodeEntityInterface`.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct AuthCode {
     /// Unique authorization code identifier (`auth_code_id`).
     pub id: String,
@@ -193,7 +193,7 @@ pub struct AuthCode {
 }
 
 /// Refresh token entity corresponding to PHP's `RefreshTokenEntityInterface`.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct RefreshToken {
     /// Unique refresh token identifier (`refresh_token_id`).
     pub id: String,
@@ -210,7 +210,7 @@ pub struct RefreshToken {
 }
 
 /// RFC 8628 device authorization code entity corresponding to PHP's `DeviceCodeEntityInterface`.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct DeviceCode {
     /// Unique device verification code (`device_code`).
     pub id: String,
@@ -243,7 +243,7 @@ impl DeviceCode {
 }
 
 /// Validated authorization request corresponding to PHP's `RequestTypes\AuthorizationRequest`.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct AuthorizationRequest {
     /// Identifier of the grant handling this authorization request (`"authorization_code"` or `"implicit"`).
     pub grant_type_id: String,
@@ -274,5 +274,29 @@ impl AuthorizationRequest {
     /// Marks the request as approved (`true`) or denied (`false`).
     pub fn set_authorization_approved(&mut self, approved: bool) {
         self.authorization_approved = approved;
+    }
+}
+
+impl std::fmt::Debug for DeviceCode {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("DeviceCode([REDACTED])")
+    }
+}
+
+impl std::fmt::Debug for AuthCode {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("AuthCode([REDACTED])")
+    }
+}
+
+impl std::fmt::Debug for RefreshToken {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("RefreshToken([REDACTED])")
+    }
+}
+
+impl std::fmt::Debug for AuthorizationRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("AuthorizationRequest([REDACTED])")
     }
 }

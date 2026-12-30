@@ -93,7 +93,7 @@ impl PrivateKey {
     pub(crate) fn sign_rs256(&self, message: &[u8]) -> Result<Vec<u8>, CryptoError> {
         let digest = Sha256::digest(message);
         self.inner
-            .sign(Pkcs1v15Sign::new::<Sha256>(), &digest)
+            .sign_with_rng(&mut getrandom::SysRng, Pkcs1v15Sign::new::<Sha256>(), &digest)
             .map_err(|_| CryptoError::OperationFailed)
     }
 }

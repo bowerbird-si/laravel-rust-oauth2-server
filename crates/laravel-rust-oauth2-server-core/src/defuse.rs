@@ -270,7 +270,8 @@ fn pbkdf2_hmac_sha256_32(
     iterations: u32,
     out: &mut [u8; 32],
 ) -> Result<(), CryptoError> {
-    let mut mac = HmacSha256::new_from_slice(password).map_err(|_| CryptoError::OperationFailed)?;
+    let keyed = HmacSha256::new_from_slice(password).map_err(|_| CryptoError::OperationFailed)?;
+    let mut mac = keyed.clone();
     mac.update(salt);
     mac.update(&1u32.to_be_bytes());
     let mut u = [0u8; 32];
@@ -278,7 +279,7 @@ fn pbkdf2_hmac_sha256_32(
     out.copy_from_slice(&u);
 
     for _ in 1..iterations {
-        let mut next = HmacSha256::new_from_slice(password).map_err(|_| CryptoError::OperationFailed)?;
+        let mut next = keyed.clone();
         next.update(&u);
         u.copy_from_slice(next.finalize().into_bytes().as_slice());
         for (o, b) in out.iter_mut().zip(u.iter()) {
@@ -325,5 +326,33 @@ const fn decode_nibble(b: u8) -> Result<u8, CryptoError> {
         b'a'..=b'f' => Ok(b - b'a' + 10),
         b'A'..=b'F' => Ok(b - b'A' + 10),
         _ => Err(CryptoError::DecryptionFailed),
+    }
+}
+
+impl EncryptionKey {
+    pub(crate) async fn run<T: Send + 'static>(
+        &self,
+        op: impl FnOnce(&Self) -> Result<T, CryptoError> + Send + 'static,
+    ) -> Result<T, CryptoError> {
+        if matches!(self, Self::Password(_)) {
+            let key = self.clone();
+            return blocking::unblock(move || op(&key)).await;
+        }
+        op(self)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[tokio::test]
+    async fn password_worker() -> Result<(), CryptoError> {
+        let caller = std::thread::current().id();
+        let key = EncryptionKey::from_password("fixture")?;
+        assert!(
+            key.run(move |_| Ok(std::thread::current().id() != caller))
+                .await?
+        );
+        Ok(())
     }
 }

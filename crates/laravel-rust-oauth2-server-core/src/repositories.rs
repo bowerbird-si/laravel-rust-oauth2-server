@@ -91,29 +91,23 @@ pub trait AuthCodeRepository: Send + Sync {
     /// Returns `Ok(true)` if this call consumed the code for the first time, or `Ok(false)` if
     /// the code was already revoked (indicating replay).
     fn consume_auth_code<'a>(&'a self, code_id: &'a str) -> RepoFuture<'a, Result<bool, RepositoryError>>;
-
-    /// Records the access token (and optional refresh token) issued when `code_id` was exchanged,
-    /// enabling automatic revocation if `code_id` is later replayed.
-    fn record_issued_tokens<'a>(
-        &'a self,
-        _code_id: &'a str,
-        _access_token_id: &'a str,
-        _refresh_token_id: Option<&'a str>,
-    ) -> RepoFuture<'a, Result<(), RepositoryError>> {
-        Box::pin(async { Ok(()) })
-    }
-
-    /// Returns `(access_token_id, Option<refresh_token_id>)` pairs previously issued for `code_id`.
-    fn issued_tokens_for_auth_code<'a>(
-        &'a self,
-        _code_id: &'a str,
-    ) -> RepoFuture<'a, Result<Vec<IssuedTokenPair>, RepositoryError>> {
-        Box::pin(async { Ok(Vec::new()) })
-    }
 }
 
 /// Refresh token persistence trait corresponding to PHP's `RefreshTokenRepositoryInterface`.
 pub trait RefreshTokenRepository: Send + Sync {
+    /// Atomically close the family before returning its members. Keep the marker even for empty families.
+    fn close_family<'a>(
+        &'a self,
+        family: &'a str,
+    ) -> RepoFuture<'a, Result<Vec<IssuedTokenPair>, RepositoryError>>;
+    /// Atomically append the pair unless closed. Return false for a closed family.
+    fn record_issued_tokens<'a>(
+        &'a self,
+        family: &'a str,
+        pair: IssuedTokenPair,
+    ) -> RepoFuture<'a, Result<bool, RepositoryError>>;
+    /// Look up a refresh token family, falling back to the original token ID for imported tokens.
+    fn token_family<'a>(&'a self, token: &'a str) -> RepoFuture<'a, Result<String, RepositoryError>>;
     /// Persists a newly issued refresh token.
     fn persist_new_refresh_token<'a>(
         &'a self,
@@ -155,6 +149,21 @@ pub trait UserRepository: Send + Sync {
 
 /// Device code persistence trait corresponding to PHP's `DeviceCodeRepositoryInterface`.
 pub trait DeviceCodeRepository: Send + Sync {
+    /// Atomically update only pending poll time and interval. Return whether the poll was early.
+    fn poll_device_code<'a>(
+        &'a self,
+        id: &'a str,
+        now: i64,
+        minimum: u64,
+    ) -> RepoFuture<'a, Result<bool, RepositoryError>>;
+    /// Atomically decide a pending, unexpired, unrevoked code. Return true only on transition.
+    fn decide_device_code<'a>(
+        &'a self,
+        id: &'a str,
+        user: &'a str,
+        approved: bool,
+        now: i64,
+    ) -> RepoFuture<'a, Result<bool, RepositoryError>>;
     /// Atomically revoke an unused code. Return true only to the first caller.
     fn consume_device_code<'a>(&'a self, code_id: &'a str) -> RepoFuture<'a, Result<bool, RepositoryError>>;
 
@@ -378,7 +387,6 @@ impl AccessTokenRepository for InMemoryAccessTokenRepository {
 pub struct InMemoryAuthCodeRepository {
     codes: RwLock<HashMap<String, AuthCode>>,
     revoked: RwLock<HashSet<String>>,
-    issued_tokens: RwLock<HashMap<String, Vec<IssuedTokenPair>>>,
 }
 
 impl InMemoryAuthCodeRepository {
@@ -449,43 +457,12 @@ impl AuthCodeRepository for InMemoryAuthCodeRepository {
             Ok(guard.insert(code_id.to_owned()))
         })
     }
-
-    fn record_issued_tokens<'a>(
-        &'a self,
-        code_id: &'a str,
-        access_token_id: &'a str,
-        refresh_token_id: Option<&'a str>,
-    ) -> RepoFuture<'a, Result<(), RepositoryError>> {
-        Box::pin(async move {
-            let mut guard = self
-                .issued_tokens
-                .write()
-                .map_err(|_| RepositoryError::Storage("auth code repository lock poisoned".to_owned()))?;
-            guard.entry(code_id.to_owned()).or_default().push((
-                access_token_id.to_owned(),
-                refresh_token_id.map(ToOwned::to_owned),
-            ));
-            Ok(())
-        })
-    }
-
-    fn issued_tokens_for_auth_code<'a>(
-        &'a self,
-        code_id: &'a str,
-    ) -> RepoFuture<'a, Result<Vec<IssuedTokenPair>, RepositoryError>> {
-        Box::pin(async move {
-            let guard = self
-                .issued_tokens
-                .read()
-                .map_err(|_| RepositoryError::Storage("auth code repository lock poisoned".to_owned()))?;
-            Ok(guard.get(code_id).cloned().unwrap_or_default())
-        })
-    }
 }
 
 /// Thread-safe in-memory [`RefreshTokenRepository`] with atomic single-use rotation.
 #[derive(Debug, Default)]
 pub struct InMemoryRefreshTokenRepository {
+    families: RwLock<Families>,
     tokens: RwLock<HashMap<String, RefreshToken>>,
     revoked: RwLock<HashSet<String>>,
     enabled: bool,
@@ -498,6 +475,7 @@ impl InMemoryRefreshTokenRepository {
         Self {
             tokens: RwLock::new(HashMap::new()),
             revoked: RwLock::new(HashSet::new()),
+            families: Default::default(),
             enabled: true,
         }
     }
@@ -508,6 +486,7 @@ impl InMemoryRefreshTokenRepository {
         Self {
             tokens: RwLock::new(HashMap::new()),
             revoked: RwLock::new(HashSet::new()),
+            families: Default::default(),
             enabled: false,
         }
     }
@@ -526,6 +505,52 @@ impl InMemoryRefreshTokenRepository {
 }
 
 impl RefreshTokenRepository for InMemoryRefreshTokenRepository {
+    fn close_family<'a>(
+        &'a self,
+        family: &'a str,
+    ) -> RepoFuture<'a, Result<Vec<IssuedTokenPair>, RepositoryError>> {
+        Box::pin(async move {
+            let mut state = self
+                .families
+                .write()
+                .map_err(|_| RepositoryError::Storage("token families".into()))?;
+            state.closed.insert(family.into());
+            Ok(state.pairs.get(family).cloned().unwrap_or_default())
+        })
+    }
+    fn record_issued_tokens<'a>(
+        &'a self,
+        family: &'a str,
+        pair: IssuedTokenPair,
+    ) -> RepoFuture<'a, Result<bool, RepositoryError>> {
+        Box::pin(async move {
+            let mut state = self
+                .families
+                .write()
+                .map_err(|_| RepositoryError::Storage("token families".into()))?;
+            if state.closed.contains(family) {
+                return Ok(false);
+            }
+            if let Some(token) = &pair.1 {
+                state.roots.insert(token.clone(), family.into());
+            }
+            state.pairs.entry(family.into()).or_default().push(pair);
+            Ok(true)
+        })
+    }
+    fn token_family<'a>(&'a self, token: &'a str) -> RepoFuture<'a, Result<String, RepositoryError>> {
+        Box::pin(async move {
+            let state = self
+                .families
+                .read()
+                .map_err(|_| RepositoryError::Storage("token families".into()))?;
+            Ok(state
+                .roots
+                .get(token)
+                .cloned()
+                .unwrap_or_else(|| format!("refresh:{token}")))
+        })
+    }
     fn persist_new_refresh_token<'a>(
         &'a self,
         refresh_token: &'a RefreshToken,
@@ -647,6 +672,67 @@ impl InMemoryDeviceCodeRepository {
 }
 
 impl DeviceCodeRepository for InMemoryDeviceCodeRepository {
+    fn poll_device_code<'a>(
+        &'a self,
+        id: &'a str,
+        now: i64,
+        minimum: u64,
+    ) -> RepoFuture<'a, Result<bool, RepositoryError>> {
+        Box::pin(async move {
+            let mut codes = self
+                .codes
+                .write()
+                .map_err(|_| RepositoryError::Storage("device repository".into()))?;
+            let Some(code) = codes.get_mut(id) else {
+                return Ok(false);
+            };
+            if code.user_id.is_some() {
+                return Ok(false);
+            }
+            let interval = code.interval.max(minimum).min(300);
+            let early = code
+                .last_polled_at
+                .is_some_and(|last| last.saturating_add(interval as i64) > now);
+            code.last_polled_at = Some(now);
+            if early {
+                code.interval = (interval + 5).min(300);
+            }
+            Ok(early)
+        })
+    }
+    fn decide_device_code<'a>(
+        &'a self,
+        id: &'a str,
+        user: &'a str,
+        approved: bool,
+        now: i64,
+    ) -> RepoFuture<'a, Result<bool, RepositoryError>> {
+        Box::pin(async move {
+            let mut codes = self
+                .codes
+                .write()
+                .map_err(|_| RepositoryError::Storage("device repository".into()))?;
+            let Some(code) = codes.get_mut(id) else {
+                return Ok(false);
+            };
+            if code.user_id.is_some() {
+                return Ok(false);
+            }
+            if user.is_empty()
+                || now > code.expires_at
+                || self
+                    .revoked
+                    .read()
+                    .map_err(|_| RepositoryError::Storage("device repository".into()))?
+                    .contains(id)
+            {
+                return Ok(false);
+            }
+            code.user_id = Some(user.to_owned());
+            code.user_approved = approved;
+            Ok(true)
+        })
+    }
     fn consume_device_code<'a>(&'a self, code_id: &'a str) -> RepoFuture<'a, Result<bool, RepositoryError>> {
         Box::pin(async move {
             let mut guard = self
@@ -707,4 +793,11 @@ impl DeviceCodeRepository for InMemoryDeviceCodeRepository {
             Ok(guard.contains(code_id))
         })
     }
+}
+
+#[derive(Debug, Default)]
+struct Families {
+    roots: HashMap<String, String>,
+    closed: HashSet<String>,
+    pairs: HashMap<String, Vec<IssuedTokenPair>>,
 }

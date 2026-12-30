@@ -210,7 +210,7 @@ impl OAuthRequest {
 }
 
 /// Framework-free HTTP response matching PHP's PSR-7 `ResponseInterface`.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct OAuthResponse {
     status: u16,
     headers: BTreeMap<String, String>,
@@ -377,4 +377,18 @@ where
     let query = build_query_string(params);
     let sep = if uri.contains(delimiter) { '&' } else { delimiter };
     format!("{uri}{sep}{query}")
+}
+
+impl std::fmt::Debug for OAuthResponse {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("OAuthResponse([REDACTED])")
+    }
+}
+
+impl OAuthRequestAttributes {
+    /// Whether the subject equals the client ID. Keep user and client namespaces separate.
+    #[must_use]
+    pub fn is_client_token(&self) -> bool {
+        self.client_id == self.user_id
+    }
 }

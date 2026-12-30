@@ -118,6 +118,7 @@ impl AuthorizationServer {
             "access_token_ttl",
         )?;
 
+        grant.validate_lifetimes(self.ctx.lifetime_bounds)?;
         let grant_arc: Arc<dyn GrantType> = Arc::new(grant);
         let id = grant_arc.identifier();
         if let Some(existing) = self.grants.iter_mut().find(|(g, _)| g.identifier() == id) {
@@ -220,7 +221,12 @@ impl AuthorizationServer {
             .ok_or_else(OAuthServerError::unsupported_grant_type)?;
 
         grant
-            .complete_device_authorization_request(device_code, user_id, user_approved)
+            .complete_device_authorization_request(
+                device_code,
+                user_id,
+                user_approved,
+                self.ctx.clock.now_unix(),
+            )
             .await
     }
 }

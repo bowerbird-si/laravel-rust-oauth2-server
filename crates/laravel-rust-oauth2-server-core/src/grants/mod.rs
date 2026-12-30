@@ -106,6 +106,11 @@ pub struct GrantContext {
 
 /// Trait implemented by every OAuth 2.0 grant type, matching PHP's `GrantTypeInterface`.
 pub trait GrantType: Send + Sync {
+    /// Validate grant-specific lifetimes before registration.
+    fn validate_lifetimes(&self, _bounds: LifetimeBounds) -> Result<(), CryptoError> {
+        Ok(())
+    }
+
     /// Returns the OAuth 2.0 grant identifier (e.g. `"authorization_code"`, `"client_credentials"`).
     fn identifier(&self) -> &'static str;
 
@@ -174,6 +179,7 @@ pub trait GrantType: Send + Sync {
         device_code: &'a str,
         user_id: &'a str,
         user_approved: bool,
+        _now: i64,
     ) -> RepoFuture<'a, Result<(), OAuthServerError>> {
         let _ = (device_code, user_id, user_approved);
         Box::pin(async { Err(OAuthServerError::unsupported_grant_type()) })
@@ -404,7 +410,7 @@ pub(crate) async fn issue_refresh_token(
     Err(OAuthServerError::unique_token_identifier_constraint_violation())
 }
 
-pub(crate) fn render_bearer_response(
+pub(crate) async fn render_bearer_response(
     access_token: AccessToken,
     refresh_token: Option<RefreshToken>,
     ctx: &GrantContext,
@@ -420,7 +426,11 @@ pub(crate) fn render_bearer_response(
         refresh_token,
         extra_params,
     };
-    resp.to_http_response(&ctx.encryption_key, ctx.clock.now_unix())
+    let now = ctx.clock.now_unix();
+    ctx.encryption_key
+        .run(move |key| Ok(resp.to_http_response(key, now)))
+        .await
+        .map_err(|_| OAuthServerError::server_error("Response encoding failed"))?
 }
 
 pub(crate) fn map_repo_err(err: RepositoryError) -> OAuthServerError {
@@ -430,4 +440,44 @@ pub(crate) fn map_repo_err(err: RepositoryError) -> OAuthServerError {
         }
         RepositoryError::Storage(_) => OAuthServerError::server_error("repository storage operation failed"),
     }
+}
+
+async fn revoke_pair(
+    repo: &dyn RefreshTokenRepository,
+    ctx: &GrantContext,
+    pair: &crate::IssuedTokenPair,
+) -> Result<(), OAuthServerError> {
+    if let Some(id) = &pair.1 {
+        repo.revoke_refresh_token(id).await.map_err(map_repo_err)?;
+    }
+    ctx.access_tokens
+        .revoke_access_token(&pair.0)
+        .await
+        .map_err(map_repo_err)
+}
+async fn close_family(
+    repo: &dyn RefreshTokenRepository,
+    ctx: &GrantContext,
+    family: &str,
+) -> Result<(), OAuthServerError> {
+    for pair in repo.close_family(family).await.map_err(map_repo_err)? {
+        revoke_pair(repo, ctx, &pair).await?;
+    }
+    Ok(())
+}
+async fn track_pair(
+    repo: &dyn RefreshTokenRepository,
+    ctx: &GrantContext,
+    family: &str,
+    access: &AccessToken,
+    refresh: Option<&RefreshToken>,
+) -> Result<(), OAuthServerError> {
+    let pair = (access.id.clone(), refresh.map(|t| t.id.clone()));
+    let result = repo.record_issued_tokens(family, pair.clone()).await;
+    if matches!(result, Ok(true)) {
+        return Ok(());
+    }
+    revoke_pair(repo, ctx, &pair).await?;
+    result.map_err(map_repo_err)?;
+    Err(OAuthServerError::invalid_grant("Token family has been revoked"))
 }

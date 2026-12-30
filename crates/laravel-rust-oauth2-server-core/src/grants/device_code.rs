@@ -156,6 +156,19 @@ pub(crate) fn generate_user_code(length: usize) -> Result<String, OAuthServerErr
 }
 
 impl GrantType for DeviceCodeGrant {
+    fn validate_lifetimes(&self, bounds: LifetimeBounds) -> Result<(), CryptoError> {
+        LifetimeBounds::validate(
+            self.device_code_ttl,
+            bounds.max_device_code_ttl_secs,
+            "device_code_ttl",
+        )?;
+        LifetimeBounds::validate(
+            self.refresh_token_ttl,
+            bounds.max_refresh_token_ttl_secs,
+            "refresh_token_ttl",
+        )?;
+        Ok(())
+    }
     fn identifier(&self) -> &'static str {
         DEVICE_CODE_GRANT_IDENTIFIER
     }
@@ -196,17 +209,9 @@ impl GrantType for DeviceCodeGrant {
         device_code: &'a str,
         user_id: &'a str,
         user_approved: bool,
+        _now: i64,
     ) -> RepoFuture<'a, Result<(), OAuthServerError>> {
         Box::pin(async move {
-            let mut entity = self
-                .device_codes
-                .get_device_code_entity(device_code)
-                .await
-                .map_err(map_repo_err)?
-                .ok_or_else(|| {
-                    OAuthServerError::invalid_request("device_code", Some("Device code does not exist"))
-                })?;
-
             if user_id.is_empty() {
                 return Err(OAuthServerError::invalid_request(
                     "user_id",
@@ -214,13 +219,18 @@ impl GrantType for DeviceCodeGrant {
                 ));
             }
 
-            entity.user_id = Some(user_id.to_owned());
-            entity.user_approved = user_approved;
-
-            self.device_codes
-                .persist_device_code(&entity)
+            if !self
+                .device_codes
+                .decide_device_code(device_code, user_id, user_approved, _now)
                 .await
-                .map_err(map_repo_err)
+                .map_err(map_repo_err)?
+            {
+                return Err(OAuthServerError::invalid_request(
+                    "device_code",
+                    Some("Device code is not pending"),
+                ));
+            }
+            Ok(())
         })
     }
 
@@ -237,7 +247,7 @@ impl GrantType for DeviceCodeGrant {
                 .body_param("device_code")
                 .ok_or_else(|| OAuthServerError::invalid_request("device_code", None))?;
 
-            let Some(mut entity) = self
+            let Some(entity) = self
                 .device_codes
                 .get_device_code_entity(code_id)
                 .await
@@ -274,24 +284,11 @@ impl GrantType for DeviceCodeGrant {
             }
 
             if entity.user_id.is_none() {
-                let retry_secs = i64::try_from(entity.interval.max(self.retry_interval)).unwrap_or(5);
-                let polled_too_soon = entity
-                    .last_polled_at
-                    .is_some_and(|last| last.saturating_add(retry_secs) > now);
-
-                entity.last_polled_at = Some(now);
-                if polled_too_soon {
-                    entity.interval = entity
-                        .interval
-                        .max(self.retry_interval)
-                        .saturating_add(5)
-                        .min(300);
-                }
-                self.device_codes
-                    .persist_device_code(&entity)
+                let polled_too_soon = self
+                    .device_codes
+                    .poll_device_code(code_id, now, self.retry_interval)
                     .await
                     .map_err(map_repo_err)?;
-
                 if polled_too_soon {
                     return Err(OAuthServerError::slow_down(""));
                 }
@@ -339,7 +336,7 @@ impl GrantType for DeviceCodeGrant {
                 });
             }
 
-            render_bearer_response(access_token, refresh_token, ctx)
+            render_bearer_response(access_token, refresh_token, ctx).await
         })
     }
 }

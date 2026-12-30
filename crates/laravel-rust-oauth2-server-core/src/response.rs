@@ -27,7 +27,7 @@ where
 }
 
 /// Bearer token JSON HTTP response matching PHP's `ResponseTypes\BearerTokenResponse`.
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 pub struct BearerTokenResponse {
     /// Issued access token entity.
     pub access_token: AccessToken,
@@ -97,7 +97,7 @@ impl BearerTokenResponse {
 }
 
 /// HTTP 302 redirect response matching PHP's `ResponseTypes\RedirectResponse`.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct RedirectResponse {
     /// Target `Location` URI.
     pub redirect_uri: String,
@@ -120,7 +120,7 @@ impl RedirectResponse {
 }
 
 /// RFC 8628 device authorization response matching PHP's `ResponseTypes\DeviceCodeResponse`.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct DeviceCodeResponse {
     /// Issued device code entity.
     pub device_code: DeviceCode,
@@ -172,5 +172,23 @@ impl DeviceCodeResponse {
             .with_header("cache-control", "no-store")
             .with_header("content-type", "application/json; charset=UTF-8")
             .with_body(body))
+    }
+}
+
+impl std::fmt::Debug for RedirectResponse {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("RedirectResponse([REDACTED])")
+    }
+}
+
+impl std::fmt::Debug for DeviceCodeResponse {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("DeviceCodeResponse([REDACTED])")
+    }
+}
+
+impl std::fmt::Debug for BearerTokenResponse {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("BearerTokenResponse([REDACTED])")
     }
 }

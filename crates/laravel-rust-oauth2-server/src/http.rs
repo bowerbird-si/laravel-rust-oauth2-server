@@ -15,6 +15,12 @@ use serde_json::Value;
 pub struct OAuthTokenAttributes(pub OAuthRequestAttributes);
 
 impl OAuthTokenAttributes {
+    /// Whether the subject equals the client identifier.
+    #[must_use]
+    pub fn is_client_token(&self) -> bool {
+        self.0.is_client_token()
+    }
+
     /// Returns the verified access token `jti` (`oauth_access_token_id`).
     #[must_use]
     pub fn access_token_id(&self) -> &str {
@@ -50,8 +56,10 @@ impl OAuthTokenAttributes {
 ///
 /// Call `request.load_input().await` first when converting POST requests that carry form or JSON
 /// bodies so `request.content()` is populated.
-#[must_use]
-pub fn to_oauth_request(request: &Request) -> OAuthRequest {
+pub fn to_oauth_request(request: &Request) -> Result<OAuthRequest, OAuthServerError> {
+    convert(request, true)
+}
+pub(crate) fn convert(request: &Request, include_body: bool) -> Result<OAuthRequest, OAuthServerError> {
     let mut out = OAuthRequest::new(request.method().as_str());
 
     for (name, value) in request.headers() {
@@ -66,7 +74,8 @@ pub fn to_oauth_request(request: &Request) -> OAuthRequest {
         }
     }
 
-    if let Some(bytes) = request.content()
+    if include_body
+        && let Some(bytes) = request.content()
         && !bytes.is_empty()
     {
         let media = request
@@ -76,13 +85,15 @@ pub fn to_oauth_request(request: &Request) -> OAuthRequest {
             .unwrap_or_default();
 
         if media == "application/json" || media.ends_with("+json") {
-            if let Ok(Value::Object(map)) = serde_json::from_slice::<Value>(bytes) {
+            {
+                let map = serde_json::from_slice::<serde_json::Map<String, Value>>(bytes)
+                    .map_err(|_| OAuthServerError::invalid_request("body", None))?;
                 for (k, v) in map {
                     match v {
                         Value::String(s) => out = out.with_body_param(k, s),
                         Value::Number(n) => out = out.with_body_param(k, n.to_string()),
                         Value::Bool(b) => out = out.with_body_param(k, b.to_string()),
-                        _ => {}
+                        _ => return Err(OAuthServerError::invalid_request("body", None)),
                     }
                 }
             }
@@ -94,7 +105,7 @@ pub fn to_oauth_request(request: &Request) -> OAuthRequest {
         }
     }
 
-    out
+    Ok(out)
 }
 
 /// Converts a framework-free [`OAuthResponse`] into a Laravel [`Response`].

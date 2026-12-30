@@ -63,7 +63,8 @@ pub use repositories::{
     AccessTokenRepository, AuthCodeRepository, ClientRepository, DeviceCodeRepository,
     InMemoryAccessTokenRepository, InMemoryAuthCodeRepository, InMemoryClientRepository,
     InMemoryDeviceCodeRepository, InMemoryRefreshTokenRepository, InMemoryScopeRepository,
-    InMemoryUserRepository, RefreshTokenRepository, RepoFuture, ScopeRepository, UserRepository,
+    InMemoryUserRepository, IssuedTokenPair, RefreshTokenRepository, RepoFuture, ScopeRepository,
+    UserRepository,
 };
 pub use response::{BearerTokenResponse, DeviceCodeResponse, ExtraParamsProvider, RedirectResponse};
 pub use server::{

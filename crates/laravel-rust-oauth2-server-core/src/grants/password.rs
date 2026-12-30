@@ -50,6 +50,14 @@ impl PasswordGrant {
 }
 
 impl GrantType for PasswordGrant {
+    fn validate_lifetimes(&self, bounds: LifetimeBounds) -> Result<(), CryptoError> {
+        LifetimeBounds::validate(
+            self.refresh_token_ttl,
+            bounds.max_refresh_token_ttl_secs,
+            "refresh_token_ttl",
+        )?;
+        Ok(())
+    }
     fn identifier(&self) -> &'static str {
         "password"
     }
@@ -109,7 +117,7 @@ impl GrantType for PasswordGrant {
                 });
             }
 
-            render_bearer_response(access_token, refresh_token, ctx)
+            render_bearer_response(access_token, refresh_token, ctx).await
         })
     }
 }

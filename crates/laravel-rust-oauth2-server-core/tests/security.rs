@@ -92,6 +92,11 @@ async fn pkce_plain_is_rejected_by_default_and_s256_enforced() {
 
 #[tokio::test]
 async fn auth_code_replay_revokes_previously_issued_access_and_refresh_tokens() {
+    for close in [false, true] {
+        exercise_reuse(close).await;
+    }
+}
+async fn exercise_reuse(close: bool) {
     let keys = load_keys();
     let clients = Arc::new(InMemoryClientRepository::new());
     clients.insert(
@@ -128,6 +133,23 @@ async fn auth_code_replay_revokes_previously_issued_access_and_refresh_tokens() 
     let verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
     let challenge = S256Verifier::compute_challenge(verifier);
 
+    let clock = Arc::new(FixedClock::new(1_797_292_800));
+    server.set_clock(clock.clone());
+    let mut bounds = laravel_rust_oauth2_server_core::LifetimeBounds::default();
+    bounds.max_refresh_token_ttl_secs = 1;
+    server.set_lifetime_bounds(bounds);
+    assert!(
+        server
+            .enable_grant_type(RefreshTokenGrant::new(refresh_tokens.clone()), None)
+            .is_err()
+    );
+    server.set_lifetime_bounds(Default::default());
+    server
+        .enable_grant_type(
+            RefreshTokenGrant::new(refresh_tokens.clone()).revoke_family_on_reuse(close),
+            None,
+        )
+        .unwrap();
     // Step 1: Authorize
     let mut auth_req = server
         .validate_authorization_request(
@@ -153,6 +175,19 @@ async fn auth_code_replay_revokes_previously_issued_access_and_refresh_tokens() 
         .1
         .into_owned();
 
+    let mut rebuilt = auth_req.clone();
+    rebuilt.state = Some("example-marker".into());
+    assert!(!format!("{rebuilt:?}").contains("example-marker"));
+    rebuilt.code_challenge_method = None;
+    let other = server.complete_authorization_request(&rebuilt).await.unwrap();
+    let other_url = url::Url::parse(other.header("location").unwrap()).unwrap();
+    let other_code = other_url
+        .query_pairs()
+        .find(|(k, _)| k == "code")
+        .unwrap()
+        .1
+        .into_owned();
+    assert!(!format!("{other:?}").contains(&other_code));
     // Step 2: First exchange succeeds
     let token_req = OAuthRequest::new("POST")
         .with_body_param("grant_type", "authorization_code")
@@ -160,13 +195,20 @@ async fn auth_code_replay_revokes_previously_issued_access_and_refresh_tokens() 
         .with_body_param("redirect_uri", "https://app.example.test/callback")
         .with_body_param("code", &code)
         .with_body_param("code_verifier", verifier);
+    let err = server
+        .respond_to_access_token_request(&token_req.clone().with_body_param("code", other_code))
+        .await
+        .unwrap_err();
+    assert_eq!(err.error_type(), "server_error");
     let first_resp = server.respond_to_access_token_request(&token_req).await.unwrap();
     assert_eq!(first_resp.status(), 200);
     let first_json: Value = serde_json::from_str(first_resp.body()).unwrap();
     let access_jwt = first_json["access_token"].as_str().unwrap();
 
     // Access token initially validates on ResourceServer
-    let rs = ResourceServer::new(access_tokens.clone(), pub_key);
+    let rs = ResourceServer::with_validator(Arc::new(
+        BearerTokenValidator::new(access_tokens.clone(), pub_key).with_clock(clock.clone()),
+    ));
     assert!(
         rs.validate_authenticated_request(
             &OAuthRequest::new("GET").with_header("Authorization", format!("Bearer {access_jwt}"))
@@ -175,14 +217,49 @@ async fn auth_code_replay_revokes_previously_issued_access_and_refresh_tokens() 
         .is_ok()
     );
 
+    let refresh_request = OAuthRequest::new("POST")
+        .with_body_param("grant_type", "refresh_token")
+        .with_body_param("client_id", "client-public")
+        .with_body_param("refresh_token", first_json["refresh_token"].as_str().unwrap());
+    server
+        .respond_to_access_token_request(&refresh_request)
+        .await
+        .unwrap();
+    let seen = Arc::new(AtomicUsize::new(0));
+    let count = seen.clone();
+    server.emitter().add_listener(
+        "refresh_token.reused",
+        move |event: &laravel_rust_oauth2_server_core::OAuthEvent| {
+            if let laravel_rust_oauth2_server_core::OAuthEvent::RefreshTokenReused {
+                token_id,
+                user_id,
+                client_id,
+            } = event
+            {
+                assert!(!token_id.is_empty());
+                assert_eq!(user_id.as_deref(), Some("user-42"));
+                assert_eq!(client_id, "client-public");
+                count.fetch_add(1, Ordering::SeqCst);
+            }
+        },
+    );
+    assert!(
+        server
+            .respond_to_access_token_request(&refresh_request)
+            .await
+            .is_err()
+    );
+    assert_eq!(seen.load(Ordering::SeqCst), 1);
+    assert_eq!(access_tokens.revoked_ids().len(), if close { 2 } else { 1 });
+    clock.advance(301);
     // Step 3: Replay the same authorization code -> rejected AND revokes issued access + refresh tokens!
     let replay_err = server
         .respond_to_access_token_request(&token_req)
         .await
         .unwrap_err();
     assert_eq!(replay_err.error_type(), "invalid_grant");
-    assert_eq!(access_tokens.revoked_ids().len(), 1);
-    assert_eq!(refresh_tokens.revoked_ids().len(), 1);
+    assert_eq!(access_tokens.revoked_ids().len(), 2);
+    assert_eq!(refresh_tokens.revoked_ids().len(), 2);
 
     // Previously issued access token is now rejected as revoked by ResourceServer!
     let rs_err = rs
@@ -256,6 +333,13 @@ fn jwt_security_rejects_weak_rsa_alg_confusion_duplicate_keys_and_missing_exp() 
     assert!(verify_access_token(&pub_key, &jwt, 1_105, 0, true).is_err());
     assert!(verify_access_token(&pub_key, &jwt, 1_104, 5, true).is_ok());
     assert!(verify_access_token(&pub_key, &jwt, 1_105, 5, true).is_err());
+
+    let empty_subject = AccessTokenClaims {
+        sub: String::new(),
+        ..exp_claims
+    };
+    let jwt = sign_access_token(&priv_key, &empty_subject).unwrap();
+    assert!(verify_access_token(&pub_key, &jwt, 1_050, 0, true).is_err());
 
     // 6. Oversized JWT rejected
     let huge = format!("a.{}.b", "A".repeat(20_000));
@@ -448,7 +532,7 @@ async fn unique_id_collision_retries_and_succeeds() {
         .await
         .unwrap_err();
     assert_eq!(err.error_type(), "invalid_request");
-    assert_eq!(err.hint(), Some("Device code does not exist"));
+    assert_eq!(err.hint(), Some("Device code is not pending"));
 
     // Verify OAuthServerError Display doesn't panic or leak
     let _ = format!("{err}");
@@ -509,4 +593,97 @@ fn bearer_header_scheme() {
     for header in ["abc.def.ghi", "Basic abc", "abcdeé", "Bearer "] {
         assert!(parse_bearer_token(header).is_none());
     }
+}
+
+#[tokio::test]
+async fn repository_transitions() {
+    use laravel_rust_oauth2_server_core::{
+        DeviceCode, DeviceCodeRepository, DeviceCodeResponse, RedirectResponse, RefreshTokenRepository,
+    };
+    let repo = InMemoryDeviceCodeRepository::new();
+    let code = DeviceCode {
+        id: "example-marker".into(),
+        user_code: "example-marker".into(),
+        client: Client::new("client", "client", "https://example.test", false),
+        scopes: vec![],
+        user_id: None,
+        user_approved: false,
+        interval: 5,
+        last_polled_at: None,
+        expires_at: 50,
+        verification_uri: "https://example.test".into(),
+    };
+    repo.persist_device_code(&code).await.unwrap();
+    assert!(!repo.decide_device_code(&code.id, "a", true, 51).await.unwrap());
+    assert!(repo.decide_device_code(&code.id, "b", false, 50).await.unwrap());
+    repo.poll_device_code(&code.id, 50, 5).await.unwrap();
+    assert!(!repo.decide_device_code(&code.id, "a", true, 50).await.unwrap());
+    let saved = repo.get_device_code_entity(&code.id).await.unwrap().unwrap();
+    assert_eq!(saved.user_id.as_deref(), Some("b"));
+    assert!(!saved.user_approved);
+    assert!(saved.last_polled_at.is_none());
+    assert!(!format!("{code:?}").contains("example-marker"));
+    let response = DeviceCodeResponse {
+        device_code: code,
+        include_interval: true,
+        include_verification_uri_complete: true,
+    };
+    assert!(!format!("{response:?}").contains("example-marker"));
+    assert!(
+        !format!(
+            "{:?}",
+            RedirectResponse::new("https://example.test/?code=example-marker")
+        )
+        .contains("example-marker")
+    );
+    let store = InMemoryRefreshTokenRepository::new();
+    assert!(store.close_family("root").await.unwrap().is_empty());
+    assert!(
+        !store
+            .record_issued_tokens("root", ("access".into(), None))
+            .await
+            .unwrap()
+    );
+}
+
+#[test]
+fn entity_formatting() {
+    use laravel_rust_oauth2_server_core::{AccessToken, AuthCode, BearerTokenResponse, RefreshToken};
+    let client = Client::new("client", "client", "https://example.test", false);
+    let code = AuthCode {
+        id: "example-marker".into(),
+        client: client.clone(),
+        user_id: "user".into(),
+        redirect_uri: None,
+        scopes: vec![],
+        expires_at: 50,
+    };
+    let access = AccessToken {
+        id: "access".into(),
+        client,
+        user_id: None,
+        scopes: vec![],
+        expires_at: 50,
+        jwt: "example-marker".into(),
+    };
+    let refresh = RefreshToken {
+        id: "example-marker".into(),
+        access_token_id: "access".into(),
+        client_id: "client".into(),
+        user_id: None,
+        scopes: vec![],
+        expires_at: 50,
+    };
+    for text in [format!("{access:?}"), format!("{refresh:?}"), format!("{code:?}")] {
+        assert!(!text.contains("example-marker"));
+    }
+    let mut response = BearerTokenResponse {
+        access_token: access,
+        refresh_token: Some(refresh),
+        extra_params: Default::default(),
+    };
+    response
+        .extra_params
+        .insert("custom".into(), "example-marker".into());
+    assert!(!format!("{response:?}").contains("example-marker"));
 }

@@ -93,3 +93,11 @@ For a self-contained runnable program covering Authorization Code + PKCE (`S256`
 - Review all six OAuth 2.0 flows in [Grant types](grants.md).
 - Replace the in-memory stores with your database layer using [Repositories and middleware](repositories-and-middleware.md).
 - Configure keys, TTLs, and `OAUTH2_*` variables in [Configuration](configuration.md).
+
+## Distinguish machine and user access
+
+Client credentials put the client ID in the subject, as in PHP. `is_client_token()` checks whether those IDs match. Keep client and user IDs in separate namespaces. If they can overlap, equality cannot establish the grant type. Check trusted issuance records before authorizing a user action.
+
+Prefer a generated Defuse key. Password mode runs 100,000 PBKDF2 rounds even for a correctly shaped input with an invalid tag. Rate-limit token requests before decryption and cap concurrent requests.
+
+Boot resolves both servers and checks the signing, verification and encryption settings. Prefer form-encoded requests. The Laravel adapter rejects malformed JSON and arrays, objects and null parameter values with `invalid_request`.

@@ -59,6 +59,14 @@ impl ImplicitGrant {
 }
 
 impl GrantType for ImplicitGrant {
+    fn validate_lifetimes(&self, bounds: LifetimeBounds) -> Result<(), CryptoError> {
+        LifetimeBounds::validate(
+            self.access_token_ttl,
+            bounds.max_access_token_ttl_secs,
+            "access_token_ttl",
+        )?;
+        Ok(())
+    }
     fn identifier(&self) -> &'static str {
         "implicit"
     }

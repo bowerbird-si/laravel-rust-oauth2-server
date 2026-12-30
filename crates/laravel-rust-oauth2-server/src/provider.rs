@@ -163,14 +163,21 @@ fn framework_err(msg: impl Into<String>) -> laravel::Error {
     laravel::Error::msg(msg.into())
 }
 
+#[derive(Clone)]
+struct ConfigFailure(String);
 impl ServiceProvider for OAuth2ServerServiceProvider {
     fn config(&self, config: &mut Config, env: &Env) {
         let resolved = self
             .config
             .clone()
             .map_or_else(|| OAuth2ServerConfig::from_env(env), Ok);
-        if let Ok(cfg) = resolved {
-            config.set(cfg);
+        match resolved {
+            Ok(cfg) => {
+                config.set(cfg);
+            }
+            Err(e) => {
+                config.set(ConfigFailure(e.to_string()));
+            }
         }
     }
 
@@ -325,6 +332,10 @@ impl ServiceProvider for OAuth2ServerServiceProvider {
 
     async fn boot(&self, app: &Container) -> laravel::Result<()> {
         // Validate configuration eagerly at boot so misconfigured keys fail fast.
+        if let Some(error) = app.config().get::<ConfigFailure>() {
+            return Err(framework_err(error.0.clone()));
+        }
+        app.resolve::<AuthorizationServer>().await?;
         app.resolve::<ResourceServer>().await?;
         Ok(())
     }

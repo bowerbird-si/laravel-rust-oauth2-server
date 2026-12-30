@@ -83,6 +83,7 @@ fn config_from_env_and_redacted_debug() {
 
 async fn profile_handler(req: Request) -> Response {
     let attrs = req.extension::<OAuthTokenAttributes>().unwrap();
+    assert!(attrs.is_client_token());
     Response::new(format!(
         "client={} user={} scopes={}",
         attrs.client_id(),
@@ -152,6 +153,15 @@ async fn service_provider_and_laravel_middleware_end_to_end() {
     })
     .await;
 
+    for data in [r#"{"scope":["read"]}"#, r#"{"scope":{}}"#, "{"] {
+        let resp = app
+            .post("/oauth/token")
+            .header("content-type", "application/json")
+            .body(data)
+            .await;
+        assert_eq!(resp.status(), 400);
+        assert!(resp.text().contains("invalid_request"));
+    }
     // 1. Issue a client_credentials token through LaravelAuthorizationServerMiddleware.
     let token_resp = app
         .post("/oauth/token")
@@ -195,4 +205,43 @@ async fn service_provider_and_laravel_middleware_end_to_end() {
     assert_eq!(bad_resp.status(), 401);
     let bad_json: Value = serde_json::from_str(&bad_resp.text()).unwrap();
     assert_eq!(bad_json["error"], "invalid_client");
+}
+
+#[tokio::test]
+async fn provider_configuration_at_boot() {
+    for parse_error in [true, false] {
+        let mut provider = OAuth2ServerServiceProvider::new(
+            Arc::new(InMemoryClientRepository::new()),
+            Arc::new(InMemoryAccessTokenRepository::new()),
+            Arc::new(InMemoryScopeRepository::from_identifiers(["read"])),
+        );
+        if !parse_error {
+            let mut cfg = test_config(&load_keys());
+            cfg.encryption_key = None;
+            provider = provider.with_config(cfg);
+        }
+        let app = Application::configure()
+            .replace_env(
+                [
+                    ("APP_ENV", "testing"),
+                    ("APP_KEY", "01234567890123456789012345678901"),
+                    ("OAUTH2_ACCESS_TOKEN_TTL", "invalid"),
+                ]
+                .into_iter()
+                .collect(),
+            )
+            .with_providers(|providers| {
+                providers.add(provider);
+            })
+            .create();
+        let err = app.boot().await.unwrap_err().to_string();
+        assert!(
+            err.contains(if parse_error {
+                "OAUTH2_ACCESS_TOKEN_TTL"
+            } else {
+                "encryption key"
+            }),
+            "{err}"
+        );
+    }
 }

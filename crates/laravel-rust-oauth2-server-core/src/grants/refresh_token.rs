@@ -20,15 +20,24 @@ use crate::repositories::{RefreshTokenRepository, RepoFuture};
 ///
 /// Mirrors PHP `League\OAuth2\Server\Grant\RefreshTokenGrant`.
 pub struct RefreshTokenGrant {
+    revoke_family: bool,
     refresh_tokens: Arc<dyn RefreshTokenRepository>,
     refresh_token_ttl: Duration,
 }
 
 impl RefreshTokenGrant {
+    /// Close the entire token family when a rotated token is presented again.
+    #[must_use]
+    pub const fn revoke_family_on_reuse(mut self, enabled: bool) -> Self {
+        self.revoke_family = enabled;
+        self
+    }
+
     /// Creates a new Refresh Token grant with default 30-day (`P1M`) refresh token TTL.
     #[must_use]
     pub fn new(refresh_tokens: Arc<dyn RefreshTokenRepository>) -> Self {
         Self {
+            revoke_family: false,
             refresh_tokens,
             refresh_token_ttl: Duration::from_secs(DEFAULT_REFRESH_TOKEN_TTL_SECS),
         }
@@ -126,6 +135,14 @@ fn parse_refresh_token_payload(plaintext: &[u8]) -> Result<DecryptedRefreshToken
 }
 
 impl GrantType for RefreshTokenGrant {
+    fn validate_lifetimes(&self, bounds: LifetimeBounds) -> Result<(), CryptoError> {
+        LifetimeBounds::validate(
+            self.refresh_token_ttl,
+            bounds.max_refresh_token_ttl_secs,
+            "refresh_token_ttl",
+        )?;
+        Ok(())
+    }
     fn identifier(&self) -> &'static str {
         "refresh_token"
     }
@@ -143,9 +160,14 @@ impl GrantType for RefreshTokenGrant {
                 .body_param("refresh_token")
                 .ok_or_else(|| OAuthServerError::invalid_request("refresh_token", None))?;
 
-            let plaintext = ctx.encryption_key.decrypt(encrypted).map_err(|_| {
-                OAuthServerError::invalid_refresh_token(Some("Cannot decrypt the refresh token"))
-            })?;
+            let input = encrypted.to_owned();
+            let plaintext = ctx
+                .encryption_key
+                .run(move |k| k.decrypt(&input))
+                .await
+                .map_err(|_| {
+                    OAuthServerError::invalid_refresh_token(Some("Cannot decrypt the refresh token"))
+                })?;
             let old = parse_refresh_token_payload(&plaintext)?;
 
             if old.client_id != client.id {
@@ -161,15 +183,31 @@ impl GrantType for RefreshTokenGrant {
                 return Err(OAuthServerError::invalid_refresh_token(Some("Token has expired")));
             }
 
+            let family = self
+                .refresh_tokens
+                .token_family(&old.refresh_token_id)
+                .await
+                .map_err(map_repo_err)?;
+            let reused = || async {
+                ctx.emitter.emit(OAuthEvent::RefreshTokenReused {
+                    token_id: old.refresh_token_id.clone(),
+                    user_id: old.user_id.clone(),
+                    client_id: old.client_id.clone(),
+                });
+                if self.revoke_family {
+                    super::close_family(self.refresh_tokens.as_ref(), ctx, &family).await?;
+                }
+                Err(OAuthServerError::invalid_refresh_token(Some(
+                    "Token has been revoked",
+                )))
+            };
             if self
                 .refresh_tokens
                 .is_refresh_token_revoked(&old.refresh_token_id)
                 .await
                 .map_err(map_repo_err)?
             {
-                return Err(OAuthServerError::invalid_refresh_token(Some(
-                    "Token has been revoked",
-                )));
+                return reused().await;
             }
 
             let default_scopes = old.scopes.join(" ");
@@ -199,9 +237,7 @@ impl GrantType for RefreshTokenGrant {
                     .await
                     .map_err(map_repo_err)?;
                 if !consumed {
-                    return Err(OAuthServerError::invalid_refresh_token(Some(
-                        "Token has been revoked",
-                    )));
+                    return reused().await;
                 }
             }
             ctx.access_tokens
@@ -211,13 +247,21 @@ impl GrantType for RefreshTokenGrant {
 
             let access_token =
                 issue_access_token(access_token_ttl, &client, old.user_id.as_deref(), finalized, ctx).await?;
+            let refresh_token =
+                issue_refresh_token(&access_token, self.refresh_token_ttl, &self.refresh_tokens, ctx).await?;
+            super::track_pair(
+                self.refresh_tokens.as_ref(),
+                ctx,
+                &family,
+                &access_token,
+                refresh_token.as_ref(),
+            )
+            .await?;
             ctx.emitter.emit(OAuthEvent::AccessTokenIssued {
                 request: request.clone(),
                 access_token: access_token.clone(),
             });
 
-            let refresh_token =
-                issue_refresh_token(&access_token, self.refresh_token_ttl, &self.refresh_tokens, ctx).await?;
             if let Some(ref rt) = refresh_token {
                 ctx.emitter.emit(OAuthEvent::RefreshTokenIssued {
                     request: request.clone(),
@@ -225,7 +269,7 @@ impl GrantType for RefreshTokenGrant {
                 });
             }
 
-            render_bearer_response(access_token, refresh_token, ctx)
+            render_bearer_response(access_token, refresh_token, ctx).await
         })
     }
 }

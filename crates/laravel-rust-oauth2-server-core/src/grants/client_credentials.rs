@@ -64,7 +64,7 @@ impl GrantType for ClientCredentialsGrant {
                 access_token: access_token.clone(),
             });
 
-            render_bearer_response(access_token, None, ctx)
+            render_bearer_response(access_token, None, ctx).await
         })
     }
 }

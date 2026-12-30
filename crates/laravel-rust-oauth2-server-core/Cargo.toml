@@ -30,6 +30,8 @@ thiserror.workspace = true
 url.workspace = true
 zeroize.workspace = true
 
+blocking = "1"
+
 [dev-dependencies]
 tokio = { version = "1", features = ["macros", "rt"] }
 

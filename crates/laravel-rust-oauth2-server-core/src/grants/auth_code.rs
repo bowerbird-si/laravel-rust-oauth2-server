@@ -126,24 +126,7 @@ impl AuthCodeGrant {
         auth_code_id: &str,
         ctx: &GrantContext,
     ) -> Result<(), OAuthServerError> {
-        let pairs = self
-            .auth_codes
-            .issued_tokens_for_auth_code(auth_code_id)
-            .await
-            .map_err(map_repo_err)?;
-        for (access_id, refresh_id) in pairs {
-            ctx.access_tokens
-                .revoke_access_token(&access_id)
-                .await
-                .map_err(map_repo_err)?;
-            if let Some(rt_id) = refresh_id {
-                self.refresh_tokens
-                    .revoke_refresh_token(&rt_id)
-                    .await
-                    .map_err(map_repo_err)?;
-            }
-        }
-        Ok(())
+        super::close_family(self.refresh_tokens.as_ref(), ctx, &format!("code:{auth_code_id}")).await
     }
 
     fn verify_pkce(
@@ -163,7 +146,7 @@ impl AuthCodeGrant {
         }
 
         let Some(method) = code_challenge_method else {
-            return Ok(());
+            return Err(OAuthServerError::server_error("Missing code challenge method"));
         };
 
         let verified = match method {
@@ -306,6 +289,15 @@ fn parse_auth_code_payload(plaintext: &[u8]) -> Result<DecryptedAuthCode, OAuthS
 }
 
 impl GrantType for AuthCodeGrant {
+    fn validate_lifetimes(&self, bounds: LifetimeBounds) -> Result<(), CryptoError> {
+        LifetimeBounds::validate(self.auth_code_ttl, bounds.max_auth_code_ttl_secs, "auth_code_ttl")?;
+        LifetimeBounds::validate(
+            self.refresh_token_ttl,
+            bounds.max_refresh_token_ttl_secs,
+            "refresh_token_ttl",
+        )?;
+        Ok(())
+    }
     fn identifier(&self) -> &'static str {
         "authorization_code"
     }
@@ -482,7 +474,8 @@ impl GrantType for AuthCodeGrant {
 
                 let encrypted = ctx
                     .encryption_key
-                    .encrypt(json_payload.as_bytes())
+                    .run(move |k| k.encrypt(json_payload.as_bytes()))
+                    .await
                     .map_err(|_| OAuthServerError::server_error("Error encrypting authorization code"))?;
 
                 let mut params: Vec<(&str, &str)> = vec![("code", encrypted.as_str())];
@@ -519,15 +512,16 @@ impl GrantType for AuthCodeGrant {
                 .body_param("code")
                 .ok_or_else(|| OAuthServerError::invalid_request("code", None))?;
 
-            let plaintext = ctx.encryption_key.decrypt(encrypted_code).map_err(|_| {
-                OAuthServerError::invalid_grant("Cannot validate the provided authorization code")
-            })?;
+            let input = encrypted_code.to_owned();
+            let plaintext = ctx
+                .encryption_key
+                .run(move |k| k.decrypt(&input))
+                .await
+                .map_err(|_| {
+                    OAuthServerError::invalid_grant("Cannot validate the provided authorization code")
+                })?;
 
             let payload = parse_auth_code_payload(&plaintext)?;
-
-            if ctx.clock.now_unix() > payload.expire_time {
-                return Err(OAuthServerError::invalid_grant("Authorization code has expired"));
-            }
 
             if self
                 .auth_codes
@@ -541,6 +535,10 @@ impl GrantType for AuthCodeGrant {
                 return Err(OAuthServerError::invalid_grant(
                     "Authorization code has been revoked",
                 ));
+            }
+
+            if ctx.clock.now_unix() > payload.expire_time {
+                return Err(OAuthServerError::invalid_grant("Authorization code has expired"));
             }
 
             if payload.client_id != client.id {
@@ -613,13 +611,21 @@ impl GrantType for AuthCodeGrant {
                 ctx,
             )
             .await?;
+            let refresh_token =
+                issue_refresh_token(&access_token, self.refresh_token_ttl, &self.refresh_tokens, ctx).await?;
+
+            super::track_pair(
+                self.refresh_tokens.as_ref(),
+                ctx,
+                &format!("code:{}", payload.auth_code_id),
+                &access_token,
+                refresh_token.as_ref(),
+            )
+            .await?;
             ctx.emitter.emit(OAuthEvent::AccessTokenIssued {
                 request: request.clone(),
                 access_token: access_token.clone(),
             });
-
-            let refresh_token =
-                issue_refresh_token(&access_token, self.refresh_token_ttl, &self.refresh_tokens, ctx).await?;
 
             if let Some(ref rt) = refresh_token {
                 ctx.emitter.emit(OAuthEvent::RefreshTokenIssued {
@@ -628,16 +634,7 @@ impl GrantType for AuthCodeGrant {
                 });
             }
 
-            self.auth_codes
-                .record_issued_tokens(
-                    &payload.auth_code_id,
-                    &access_token.id,
-                    refresh_token.as_ref().map(|rt| rt.id.as_str()),
-                )
-                .await
-                .map_err(map_repo_err)?;
-
-            render_bearer_response(access_token, refresh_token, ctx)
+            render_bearer_response(access_token, refresh_token, ctx).await
         })
     }
 }

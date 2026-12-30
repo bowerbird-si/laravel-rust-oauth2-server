@@ -207,22 +207,22 @@ impl OAuth2ServerConfig {
     }
 }
 
-fn parse_bool(env: &Env, key: &str, default: bool) -> Result<bool, CryptoError> {
+fn parse_bool(env: &Env, key: &'static str, default: bool) -> Result<bool, CryptoError> {
     let Some(raw) = env.get::<String>(key) else {
         return Ok(default);
     };
     match raw.trim().to_ascii_lowercase().as_str() {
         "true" | "(true)" | "1" | "yes" | "on" => Ok(true),
         "false" | "(false)" | "0" | "no" | "off" => Ok(false),
-        _ => Err(CryptoError::InvalidKey),
+        _ => Err(CryptoError::InvalidSetting(key)),
     }
 }
 
-fn parse_u64(env: &Env, key: &str, default: u64) -> Result<u64, CryptoError> {
+fn parse_u64(env: &Env, key: &'static str, default: u64) -> Result<u64, CryptoError> {
     let Some(raw) = env.get::<String>(key) else {
         return Ok(default);
     };
     raw.trim()
         .parse::<u64>()
-        .map_err(|_| CryptoError::InvalidLifetime("env_u64"))
+        .map_err(|_| CryptoError::InvalidSetting(key))
 }

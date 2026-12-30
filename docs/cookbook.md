@@ -213,67 +213,24 @@ pub async fn device_flow(
 
 **How it works and pitfalls:** Polling again within `retry_interval` seconds while still pending updates `last_polled_at` and returns `slow_down`.
 
-## Recipe 4: Custom database `AuthCodeRepository` with atomic single-use consumption
+## Recipe 4: Claim a code in a shared database
 
-**Goal:** Implement `AuthCodeRepository` against an external database so concurrent exchanges cannot mint duplicate tokens and replays revoke previously issued tokens.
+Use a conditional update in `consume_auth_code`.
 
-**Setup:** Override `consume_auth_code`, `record_issued_tokens`, and `issued_tokens_for_auth_code` using an atomic conditional `UPDATE` in SQL (e.g., `UPDATE oauth_auth_codes SET revoked = true WHERE id = $1 AND revoked = false`).
-
-```rust
-use laravel_rust_oauth2_server::{AuthCode, AuthCodeRepository, RepoFuture, RepositoryError};
-use laravel_rust_oauth2_server::core::repositories::IssuedTokenPair;
-
-pub struct SqlAuthCodeStore;
-
-impl AuthCodeRepository for SqlAuthCodeStore {
-    fn persist_new_auth_code<'a>(
-        &'a self,
-        _auth_code: &'a AuthCode,
-    ) -> RepoFuture<'a, Result<(), RepositoryError>> {
-        Box::pin(async { Ok(()) })
-    }
-
-    fn revoke_auth_code<'a>(
-        &'a self,
-        _code_id: &'a str,
-    ) -> RepoFuture<'a, Result<(), RepositoryError>> {
-        Box::pin(async { Ok(()) })
-    }
-
-    fn is_auth_code_revoked<'a>(
-        &'a self,
-        _code_id: &'a str,
-    ) -> RepoFuture<'a, Result<bool, RepositoryError>> {
-        Box::pin(async { Ok(false) })
-    }
-
-    fn consume_auth_code<'a>(
-        &'a self,
-        _code_id: &'a str,
-    ) -> RepoFuture<'a, Result<bool, RepositoryError>> {
-        // Execute an atomic conditional update and return rows_affected == 1.
-        Box::pin(async { Ok(true) })
-    }
-
-    fn record_issued_tokens<'a>(
-        &'a self,
-        _code_id: &'a str,
-        _access_token_id: &'a str,
-        _refresh_token_id: Option<&'a str>,
-    ) -> RepoFuture<'a, Result<(), RepositoryError>> {
-        Box::pin(async { Ok(()) })
-    }
-
-    fn issued_tokens_for_auth_code<'a>(
-        &'a self,
-        _code_id: &'a str,
-    ) -> RepoFuture<'a, Result<Vec<IssuedTokenPair>, RepositoryError>> {
-        Box::pin(async { Ok(Vec::new()) })
-    }
-}
+```sql
+UPDATE oauth_auth_codes SET consumed_at = CURRENT_TIMESTAMP
+WHERE id = :id AND consumed_at IS NULL AND revoked_at IS NULL
 ```
 
-**How it works and pitfalls:** Do not rely on separate `SELECT` followed by `UPDATE` in production multi-worker setups; an atomic conditional update ensures only one concurrent request consumes a code.
+Return true only for one affected row. Propagate database errors. Keep the row for replay checks.
+
+### Shared storage
+
+Use the same durable refresh repository for authorization codes and rotation across workers. Keep consumed code IDs and their token history while any descendant can still be used. Replays close the family even after code expiry.
+
+- Serialize `record_issued_tokens` and `close_family` on the same family. Record the access ID, optional refresh ID and reverse lookup from refresh ID to family in one transaction. Closing marks even an empty family closed and returns all recorded pairs for revocation. Reject late inserts so the issuer can revoke the new pair. Propagate storage errors.
+- Reuse of a revoked, unexpired refresh token emits `refresh_token.reused` with token, user and client IDs. Set `revoke_family_on_reuse(true)` on the refresh grant before registration to revoke descendants too. Log only the identifiers.
+- `decide_device_code` must atomically set user and decision only for a pending, unrevoked code through its expiry second. Return whether the write succeeded. `poll_device_code` updates only the pending code's poll time and interval atomically and reports an early poll. Never save a stale device snapshot.
 
 ## Recipe 5: Migrating active PHP `defuse/php-encryption` refresh tokens
 
@@ -296,3 +253,7 @@ pub fn load_php_keys(
 ```
 
 **How it works and pitfalls:** Both Key mode (`OAUTH2_ENCRYPTION_KEY`) and Password mode (`OAUTH2_ENCRYPTION_PASSWORD`) match `defuse/php-encryption` 2.4 v2 byte-for-byte. Legacy Defuse v1 (`aes-128-cbc`) ciphertexts are not accepted.
+
+## Deployment
+
+Prefer a generated Defuse key. Password mode runs 100,000 PBKDF2 rounds even for a correctly shaped input with an invalid tag. Rate-limit token requests before decryption and cap concurrent requests.

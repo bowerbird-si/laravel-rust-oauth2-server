@@ -14,7 +14,7 @@ Understand the security boundaries `laravel-rust-oauth2-server` enforces by defa
 - **Authenticated encryption:** Auth codes and refresh tokens use Encrypt-then-MAC (`defuse/php-encryption` v2: AES-256-CTR + HMAC-SHA256 + HKDF-SHA256), rejecting tampered ciphertexts before decryption.
 - **Bounded lifetimes:** Zero and excessively long TTLs are rejected at configuration time by `LifetimeBounds`.
 - **Device polling rate limits:** `DeviceCodeGrant` tracks `last_polled_at` and returns `slow_down` when clients poll faster than `retry_interval`.
-- **Redacted secrets and zeroized memory:** Keys, passphrases, secrets, and token strings are redacted in `Debug` output, omitted from error messages, and zeroized on drop. Both crates forbid `unsafe` code.
+- Keys, secret wrappers, OAuth requests, responses and code entities redact sensitive fields in `Debug`. Never log raw fields, wire responses or redirect locations. Only dedicated secret buffers are zeroized.
 
 ## What your application must still do
 
@@ -28,3 +28,17 @@ Understand the security boundaries `laravel-rust-oauth2-server` enforces by defa
 ## Threat model and vulnerability reporting
 
 See the [threat model](../design/threat-model.md) for the full threat analysis and fuzz targets. To report a security vulnerability privately, follow [SECURITY.md](../SECURITY.md).
+
+## Shared storage
+
+Use the same durable refresh repository for authorization codes and rotation across workers. Keep consumed code IDs and their token history while any descendant can still be used. Replays close the family even after code expiry.
+
+- Serialize `record_issued_tokens` and `close_family` on the same family. Record the access ID, optional refresh ID and reverse lookup from refresh ID to family in one transaction. Closing marks even an empty family closed and returns all recorded pairs for revocation. Reject late inserts so the issuer can revoke the new pair. Propagate storage errors.
+- Reuse of a revoked, unexpired refresh token emits `refresh_token.reused` with token, user and client IDs. Set `revoke_family_on_reuse(true)` on the refresh grant before registration to revoke descendants too. Log only the identifiers.
+- `decide_device_code` must atomically set user and decision only for a pending, unrevoked code through its expiry second. Return whether the write succeeded. `poll_device_code` updates only the pending code's poll time and interval atomically and reports an early poll. Never save a stale device snapshot.
+
+## Distinguish machine and user access
+
+Client credentials put the client ID in the subject, as in PHP. `is_client_token()` checks whether those IDs match. Keep client and user IDs in separate namespaces. If they can overlap, equality cannot establish the grant type. Check trusted issuance records before authorizing a user action.
+
+Prefer a generated Defuse key. Password mode runs 100,000 PBKDF2 rounds even for a correctly shaped input with an invalid tag. Rate-limit token requests before decryption and cap concurrent requests.

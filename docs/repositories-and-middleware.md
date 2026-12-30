@@ -11,7 +11,7 @@ Every persistence boundary is a framework-free async trait returning `RepoFuture
 | `ClientRepository` | `ClientRepositoryInterface` | Look up clients by ID and verify confidential client secrets in constant time |
 | `ScopeRepository` | `ScopeRepositoryInterface` | Validate scope identifiers and finalize granted scopes per client and grant |
 | `AccessTokenRepository` | `AccessTokenRepositoryInterface` | Persist issued tokens, revoke by `jti`, and check revocation status |
-| `AuthCodeRepository` | `AuthCodeRepositoryInterface` | Persist, atomically consume (`consume_auth_code`), and track issued tokens for replay revocation |
+| `AuthCodeRepository` | `AuthCodeRepositoryInterface` | Persist and atomically consume (`consume_auth_code`) |
 | `RefreshTokenRepository` | `RefreshTokenRepositoryInterface` | Persist, atomically consume on rotation (`consume_refresh_token`), and check revocation status |
 | `UserRepository` | `UserRepositoryInterface` | Validate username/password credentials for the legacy Password grant |
 | `DeviceCodeRepository` | `DeviceCodeRepositoryInterface` | Atomically consume approved codes with `consume_device_code`. Persist, update poll timestamps and user decisions, and revoke RFC 8628 device codes |
@@ -53,3 +53,11 @@ server.emitter().add_listener(EVENT_ACCESS_TOKEN_ISSUED, |event: &OAuthEvent| {
 ### Framework-free PSR-7-style middleware
 
 In `laravel-rust-oauth2-server-core`, `AuthorizationServerMiddleware` and `ResourceServerMiddleware` operate directly on `OAuthRequest` and `OAuthResponse` without depending on Laravel or Axum.
+
+## Shared storage
+
+Use the same durable refresh repository for authorization codes and rotation across workers. Keep consumed code IDs and their token history while any descendant can still be used. Replays close the family even after code expiry.
+
+- Serialize `record_issued_tokens` and `close_family` on the same family. Record the access ID, optional refresh ID and reverse lookup from refresh ID to family in one transaction. Closing marks even an empty family closed and returns all recorded pairs for revocation. Reject late inserts so the issuer can revoke the new pair. Propagate storage errors.
+- Reuse of a revoked, unexpired refresh token emits `refresh_token.reused` with token, user and client IDs. Set `revoke_family_on_reuse(true)` on the refresh grant before registration to revoke descendants too. Log only the identifiers.
+- `decide_device_code` must atomically set user and decision only for a pending, unrevoked code through its expiry second. Return whether the write succeeded. `poll_device_code` updates only the pending code's poll time and interval atomically and reports an early poll. Never save a stale device snapshot.
