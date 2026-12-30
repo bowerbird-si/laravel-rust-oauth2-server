@@ -1,6 +1,6 @@
 tagline = "Rust port of league/oauth2-server: OAuth 2.0 authorization and resource server for Laravel for Rust."
 lead = "Implements Authorization Code with PKCE (S256), Client Credentials, Refresh Token rotation, Device Code (RFC 8628), opt-in legacy Password and Implicit grants, RS256 Resource Server validation, and defuse/php-encryption v2 payload compatibility with no ORM coupling, verified against 125 PHP 8.5 fixtures."
-install = "cargo add --git https://github.com/bowerbird-si/laravel-rust-oauth2-server laravel-rust-oauth2-server"
+install = "cargo add laravel-rust-oauth2-server"
 
 [[feature]]
 title = "All six OAuth 2.0 grants"

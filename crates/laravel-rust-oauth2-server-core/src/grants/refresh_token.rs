@@ -178,8 +178,9 @@ impl GrantType for RefreshTokenGrant {
             let scopes = validate_scopes(&scope_strs, None, ctx).await?;
 
             // Scope narrowing check: refreshed tokens may only request original scopes or a subset.
+            let original: std::collections::HashSet<_> = old.scopes.iter().collect();
             for scope in &scopes {
-                if !old.scopes.iter().any(|orig| orig == &scope.id) {
+                if !original.contains(&scope.id) {
                     return Err(OAuthServerError::invalid_scope(&scope.id, None));
                 }
             }

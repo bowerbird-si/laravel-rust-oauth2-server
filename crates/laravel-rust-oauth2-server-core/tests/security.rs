@@ -135,12 +135,13 @@ async fn auth_code_replay_revokes_previously_issued_access_and_refresh_tokens() 
                 .with_query_param("response_type", "code")
                 .with_query_param("client_id", "client-public")
                 .with_query_param("redirect_uri", "https://app.example.test/callback")
-                .with_query_param("scope", "read")
+                .with_query_param("scope", "read read")
                 .with_query_param("code_challenge", &challenge)
                 .with_query_param("code_challenge_method", "S256"),
         )
         .await
         .unwrap();
+    assert_eq!(auth_req.scopes.len(), 1);
     auth_req.set_user(User::new("user-42"));
     auth_req.set_authorization_approved(true);
     let redirect = server.complete_authorization_request(&auth_req).await.unwrap();
@@ -253,8 +254,8 @@ fn jwt_security_rejects_weak_rsa_alg_confusion_duplicate_keys_and_missing_exp() 
     };
     let jwt = sign_access_token(&priv_key, &exp_claims).unwrap();
     assert!(verify_access_token(&pub_key, &jwt, 1_105, 0, true).is_err());
-    assert!(verify_access_token(&pub_key, &jwt, 1_105, 5, true).is_ok());
-    assert!(verify_access_token(&pub_key, &jwt, 1_106, 5, true).is_err());
+    assert!(verify_access_token(&pub_key, &jwt, 1_104, 5, true).is_ok());
+    assert!(verify_access_token(&pub_key, &jwt, 1_105, 5, true).is_err());
 
     // 6. Oversized JWT rejected
     let huge = format!("a.{}.b", "A".repeat(20_000));
@@ -452,4 +453,60 @@ async fn unique_id_collision_retries_and_succeeds() {
     // Verify OAuthServerError Display doesn't panic or leak
     let _ = format!("{err}");
     let _ = OAuthServerError::unique_token_identifier_constraint_violation();
+}
+
+#[test]
+fn shared_store_consumption() {
+    use laravel_rust_oauth2_server_core::{AuthCodeRepository, DeviceCodeRepository, RefreshTokenRepository};
+    let auth = InMemoryAuthCodeRepository::new();
+    let device = InMemoryDeviceCodeRepository::new();
+    let refresh = InMemoryRefreshTokenRepository::new();
+    let start = std::sync::Barrier::new(16);
+    std::thread::scope(|scope| {
+        let workers: Vec<_> = (0..16)
+            .map(|_| {
+                scope.spawn(|| {
+                    let rt = tokio::runtime::Builder::new_current_thread().build().unwrap();
+                    start.wait();
+                    rt.block_on(async {
+                        [
+                            auth.consume_auth_code("shared").await.unwrap(),
+                            device.consume_device_code("shared").await.unwrap(),
+                            refresh.consume_refresh_token("shared").await.unwrap(),
+                        ]
+                    })
+                })
+            })
+            .collect();
+        let mut counts = [0; 3];
+        for worker in workers {
+            for (count, won) in counts.iter_mut().zip(worker.join().unwrap()) {
+                *count += usize::from(won);
+            }
+        }
+        assert_eq!(counts, [1, 1, 1]);
+    });
+}
+
+#[test]
+fn loopback_callback_bytes() {
+    let validator = DefaultRedirectUriValidator::new(vec!["http://127.0.0.1/cb".into()]);
+    for uri in [
+        "http://127.1:8080/cb",
+        "http://127.0.0.1:8080/a/../cb",
+        "http://127.0.0.1:8080/%63b",
+        "http://127.0.0.1:/cb",
+        "http://[127.0.0.1]/cb",
+    ] {
+        assert!(!validator.validate_redirect_uri(uri), "{uri}");
+    }
+}
+
+#[test]
+fn bearer_header_scheme() {
+    use laravel_rust_oauth2_server_core::parse_bearer_token;
+    assert_eq!(parse_bearer_token("bEaReR abc").as_deref(), Some("abc"));
+    for header in ["abc.def.ghi", "Basic abc", "abcdeé", "Bearer "] {
+        assert!(parse_bearer_token(header).is_none());
+    }
 }

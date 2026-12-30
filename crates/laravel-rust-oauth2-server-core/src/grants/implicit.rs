@@ -90,6 +90,7 @@ impl GrantType for ImplicitGrant {
                 validate_redirect_uri(uri, &client, request, ctx)?;
                 uri.clone()
             } else if let Some(single) = client.single_redirect_uri() {
+                validate_redirect_uri(single, &client, request, ctx)?;
                 single.to_owned()
             } else {
                 ctx.emitter.emit(OAuthEvent::ClientAuthenticationFailed {

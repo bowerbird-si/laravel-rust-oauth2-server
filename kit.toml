@@ -2,8 +2,8 @@
 # `kit upgrade` updates [kit]; the rest is yours. Reference: the kit's README.
 
 [kit]
-version = "0.3.25"
-commit = "df10bbabc88344159ad7297b1472d11d36cca34a"
+version = "0.3.32"
+commit = "01971d3af8faa5b8640f001c40e07d41840d1799"
 
 [package]
 name = "laravel-rust-oauth2-server"
@@ -11,7 +11,7 @@ slug = "oauth2-server"
 language = "rust"
 kind = "port"
 description = "Rust port of league/oauth2-server: OAuth 2.0 authorization and resource server for Laravel for Rust."
-status = "pre-release"          # pre-release until the first release, then alpha | beta | stable
+status = "alpha"          # pre-release until the first release, then alpha | beta | stable
 laravel = true
 maintenance = "active"          # active | maintenance | unmaintained
 security_sensitive = true
@@ -19,7 +19,7 @@ trust_line = false              # the maintainers' decision; shows the trust lin
 used_in_bowerbird = false       # true only when Bowerbird runs it
 
 [readme]
-listed = false                  # true once the package's listing on oss.bowerbird.si is approved; the site lists only packages with true
+listed = true                  # true once the package's listing on oss.bowerbird.si is approved; the site lists only packages with true
 scorecard_badge = false         # true once an OpenSSF Scorecard report is published
 # twin = "goblade"       # optional, for Rust and Go packages with different names
 

@@ -297,7 +297,11 @@ pub(crate) async fn validate_scopes(
     ctx: &GrantContext,
 ) -> Result<Vec<Scope>, OAuthServerError> {
     let mut valid = Vec::with_capacity(scope_ids.len());
+    let mut seen = std::collections::HashSet::new();
     for &item in scope_ids {
+        if !seen.insert(item) {
+            continue;
+        }
         let found = ctx
             .scopes
             .get_scope_entity_by_identifier(item)

@@ -336,21 +336,10 @@ pub fn parse_bearer_token(header: &str) -> Option<String> {
         return None;
     }
     let trimmed_start = header.trim_start();
-    let stripped = if let Some(prefix) = trimmed_start.get(..7)
-        && prefix.eq_ignore_ascii_case("Bearer ")
-    {
-        &trimmed_start[7..]
-    } else if let Some(prefix) = trimmed_start.get(..7)
-        && prefix.len() == 7
-        && prefix[..6].eq_ignore_ascii_case("Bearer")
-        && prefix.as_bytes()[6].is_ascii_whitespace()
-    {
-        &trimmed_start[7..]
-    } else {
-        // Match PHP preg_replace('/^\s*Bearer\s/i', '', $header[0]) fallback
-        header
-    };
-    let token = stripped.trim();
+    if !trimmed_start.get(..7)?.eq_ignore_ascii_case("Bearer ") {
+        return None;
+    }
+    let token = trimmed_start.get(7..)?.trim();
     if token.is_empty() {
         return None;
     }

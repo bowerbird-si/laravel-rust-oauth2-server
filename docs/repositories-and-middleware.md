@@ -14,7 +14,7 @@ Every persistence boundary is a framework-free async trait returning `RepoFuture
 | `AuthCodeRepository` | `AuthCodeRepositoryInterface` | Persist, atomically consume (`consume_auth_code`), and track issued tokens for replay revocation |
 | `RefreshTokenRepository` | `RefreshTokenRepositoryInterface` | Persist, atomically consume on rotation (`consume_refresh_token`), and check revocation status |
 | `UserRepository` | `UserRepositoryInterface` | Validate username/password credentials for the legacy Password grant |
-| `DeviceCodeRepository` | `DeviceCodeRepositoryInterface` | Persist, update poll timestamps and user decisions, and revoke RFC 8628 device codes |
+| `DeviceCodeRepository` | `DeviceCodeRepositoryInterface` | Atomically consume approved codes with `consume_device_code`. Persist, update poll timestamps and user decisions, and revoke RFC 8628 device codes |
 
 When an identifier collides with an existing row, return `Err(RepositoryError::UniqueConstraintViolation)`. `AuthorizationServer` automatically retries random ID generation up to 10 times before returning HTTP 500 `access_token_duplicate`.
 

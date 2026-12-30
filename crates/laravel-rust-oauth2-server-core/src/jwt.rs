@@ -179,7 +179,7 @@ pub fn verify_access_token(
             let deadline = ts.checked_add(leeway).ok_or_else(|| {
                 OAuthServerError::access_denied(Some("Access token could not be verified"), None)
             })?;
-            if now_unix > deadline {
+            if now_unix >= deadline {
                 return Err(OAuthServerError::access_denied(
                     Some("Access token could not be verified"),
                     None,

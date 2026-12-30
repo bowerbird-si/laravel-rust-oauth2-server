@@ -84,3 +84,15 @@ server.enable_grant_type(grant, Some(Duration::from_secs(3600)))?;
 
 - **Access tokens:** RS256 JWTs signed by PHP `league/oauth2-server` 9.5.0 verify directly in Rust `ResourceServer`, and RS256 JWTs signed by Rust verify in PHP `ResourceServer`.
 - **Auth codes and refresh tokens:** Encrypted payloads use the exact `defuse/php-encryption` 2.4 v2 format (`0xDE 0xF5 0x02 0x00`), so in-flight authorization codes and active refresh tokens issued by PHP exchange and rotate directly in Rust without invalidating user sessions.
+
+## Request and token boundaries
+
+- Loopback redirects may vary only in the numeric port. Register a literal HTTP loopback address and preserve the path and query bytes.
+- Device polling adds five seconds to the interval on each early poll, up to 300 seconds. A denied code is revoked.
+- Authorization codes, approved device codes and rotating refresh tokens require an atomic claim in the repository.
+
+A JWT expires at `exp` plus any configured leeway. Authorization codes, device codes and refresh tokens remain valid through their expiry second, matching the PHP grant checks. Use the same clock for issuance and validation.
+
+Like league/oauth2-server 9.5.0, this package validates bearer tokens locally and checks revocation in the repository. It does not expose an RFC 7662 introspection endpoint.
+
+The resource server requires the `Bearer` scheme and an `exp` claim by default. PHP also accepts a bare signed JWT and allows a missing `exp`. For legacy tokens without `exp`, use `allow_tokens_without_exp(true)`.

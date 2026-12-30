@@ -39,7 +39,7 @@ This document defines the security boundaries, threats, and mitigations for `lar
 ### T3. Authorization code replay and token theft (RFC 6749 Section 4.1.2)
 - **Attack:** An attacker replays a previously used authorization code or races concurrent exchanges to mint duplicate access and refresh tokens.
 - **Mitigation:**
-  - Authorization codes are single-use and revoked via atomic consumption (`AuthCodeRepository::consume_auth_code` / `revoke_auth_code`) during exchange.
+  - Authorization codes are single-use and revoked via atomic consumption (`AuthCodeRepository::consume_auth_code`) during exchange.
   - Replaying an already-revoked authorization code triggers replay mitigation: the server invokes `AuthCodeRepository::revoke_tokens_for_auth_code` (and `AccessTokenRepository` / `RefreshTokenRepository` revocation in the built-in in-memory store) to revoke tokens issued from that code and returns `invalid_grant`.
   - Encrypted auth code payloads require `auth_code_id`, preventing encrypted refresh tokens from being replayed as authorization codes.
 
@@ -81,9 +81,9 @@ This document defines the security boundaries, threats, and mitigations for `lar
 ### T9. Device code polling abuse (RFC 8628)
 - **Attack:** A malicious client polls the token endpoint aggressively to brute-force device codes or exhaust server resources.
 - **Mitigation:**
-  - `DeviceCodeGrant` records `last_polled_at` before responding and returns `slow_down` whenever a pending code is polled before `last_polled_at + interval` (default 5 seconds, minimum 1 second).
+  - `DeviceCodeGrant` records `last_polled_at` before responding and returns `slow_down` whenever a pending code is polled before `last_polled_at + interval` (default 5 seconds, increasing by 5 on each early poll up to 300).
   - User codes use the unambiguous 20-character consonant alphabet `BCDFGHJKLMNPQRSTVWXZ` generated from OS CSPRNG (`getrandom`).
-  - Device codes are bound to the requesting client, checked for expiry and revocation, and revoked upon successful token issuance.
+  - Device codes are bound to the requesting client, checked for expiry and revocation, and atomically consumed before token issuance.
 
 ### T10. Key material and secret leakage
 - **Attack:** Private keys, passphrases, encryption keys, client secrets, or raw tokens appear in `Debug` output, error messages, logs, or heap memory after drop.

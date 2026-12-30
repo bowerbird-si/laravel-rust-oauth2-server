@@ -37,7 +37,7 @@ let grant = AuthCodeGrant::new(
 
 `RefreshTokenGrant` handles `grant_type=refresh_token`.
 
-- Refresh token rotation is enabled by default (`revoke_refresh_tokens = true`), revoking both the previous access token and the previous refresh token atomically before issuing replacements.
+- Refresh token rotation is enabled by default (`revoke_refresh_tokens = true`), claiming the previous refresh token atomically and then revoking its access token before issuing replacements.
 - Callers may request the same scopes or a narrower subset. Requesting any scope outside the original grant fails with HTTP 400 `invalid_scope`.
 - Refresh tokens are bound to `client_id`. A client mismatch emits `refresh_token.client.failed` and returns `invalid_grant`.
 
@@ -47,7 +47,7 @@ let grant = AuthCodeGrant::new(
 
 - Generates an 80-character hex `device_code` and an 8-character `user_code` drawn uniformly from the RFC 8628 consonant alphabet `BCDFGHJKLMNPQRSTVWXZ`.
 - Optional response fields `interval` and `verification_uri_complete` are controlled with `.with_interval_visibility(true)` and `.with_include_verification_uri_complete(true)`.
-- Polling before user approval returns `authorization_pending`. Polling again before `retry_interval` seconds elapse updates `last_polled_at` and returns `slow_down`.
+- Polling before user approval returns `authorization_pending`. Polling again before `retry_interval` seconds elapse updates `last_polled_at` and returns `slow_down`. Each early poll adds five seconds to the interval, up to 300 seconds.
 - Call `AuthorizationServer::complete_device_authorization_request(device_code, user_id, approved)` from your verification page when the user approves or denies the request.
 
 ## Legacy grants (discouraged)

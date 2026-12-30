@@ -2,24 +2,26 @@
 
 Install `laravel-rust-oauth2-server`, register its service provider with your repository implementations, and protect your first Laravel for Rust route in a few minutes.
 
+See the [runnable Laravel example](cookbook.md#run-the-laravel-07-example) for a complete in-memory request cycle.
+
 ## Prerequisites
 
 - Rust 1.99 or newer (edition 2024)
-- `laravel-rust` 0.3 for the Laravel adapter, or any Rust runtime when using `laravel-rust-oauth2-server-core` directly
+- `laravel-rust` 0.7 for the Laravel adapter, or any Rust runtime when using `laravel-rust-oauth2-server-core` directly
 - An RSA-2048 (or larger) signing key pair and a 256-bit Defuse encryption key
 
 ## Installation
 
-Until the first crates.io release is published, add the adapter directly from Git:
+Add the Laravel adapter.
 
 ```shellscript
-cargo add --git https://github.com/bowerbird-si/laravel-rust-oauth2-server laravel-rust-oauth2-server
+cargo add laravel-rust-oauth2-server
 ```
 
 For framework-free usage in a service or worker without Laravel for Rust:
 
 ```shellscript
-cargo add --git https://github.com/bowerbird-si/laravel-rust-oauth2-server laravel-rust-oauth2-server-core
+cargo add laravel-rust-oauth2-server-core
 ```
 
 ## Register the service provider

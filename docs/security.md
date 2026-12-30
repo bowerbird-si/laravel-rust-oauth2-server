@@ -19,7 +19,7 @@ Understand the security boundaries `laravel-rust-oauth2-server` enforces by defa
 ## What your application must still do
 
 - **Serve all OAuth endpoints over HTTPS** (TLS) so authorization codes, client secrets, refresh tokens, and Bearer JWTs cannot be intercepted in transit.
-- **Use atomic persistence in custom repositories:** Implement `AuthCodeRepository::consume_auth_code` and `RefreshTokenRepository::consume_refresh_token` with atomic conditional database updates (or Redis Lua/CAS) in multi-worker deployments.
+- **Use atomic persistence in custom repositories:** Implement `AuthCodeRepository::consume_auth_code`, `DeviceCodeRepository::consume_device_code` and `RefreshTokenRepository::consume_refresh_token` with atomic conditional database updates (or Redis Lua/CAS) in multi-worker deployments.
 - **Protect the user consent form against CSRF and clickjacking** (`SameSite` session cookies, CSRF tokens, `X-Frame-Options` / `frame-ancestors`).
 - **Apply HTTP rate limits** to `/oauth/token`, `/oauth/authorize`, and `/oauth/device`, especially if the legacy Password grant is enabled.
 - **Use constant-time secret verification** (or salted password hashes like Argon2/bcrypt) inside custom `ClientRepository::validate_client` and `UserRepository::get_user_entity_by_credentials` implementations.

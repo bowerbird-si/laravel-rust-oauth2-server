@@ -4,7 +4,7 @@ use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use sha2::{Digest, Sha256};
 use subtle::ConstantTimeEq;
-use url::{Host, Url};
+use url::Url;
 
 use crate::http::has_control_chars;
 
@@ -30,26 +30,21 @@ impl DefaultRedirectUriValidator {
         Self { allowed_uris }
     }
 
-    fn is_loopback_uri(uri: &str) -> bool {
-        let Ok(parsed) = Url::parse(uri) else {
-            return false;
-        };
-        if parsed.scheme() != "http" {
-            return false;
-        }
-        matches!(
-            parsed.host(),
-            Some(Host::Ipv4(ip)) if ip == std::net::Ipv4Addr::LOCALHOST
-        ) || matches!(
-            parsed.host(),
-            Some(Host::Ipv6(ip)) if ip == std::net::Ipv6Addr::LOCALHOST
-        )
-    }
-
+    // Preserve every byte outside the port, including dot segments and escapes.
     fn strip_port(uri: &str) -> Option<String> {
-        let mut parsed = Url::parse(uri).ok()?;
-        let _ = parsed.set_port(None);
-        Some(parsed.to_string())
+        let rest = uri.strip_prefix("http://")?;
+        let end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+        let (authority, suffix) = rest.split_at(end);
+        let host = ["127.0.0.1", "[::1]"]
+            .into_iter()
+            .find(|h| authority.starts_with(h))?;
+        if authority != host {
+            let port = authority[host.len()..].strip_prefix(':')?;
+            if port.len() > 5 || !port.bytes().all(|b| b.is_ascii_digit()) || port.parse::<u16>().ok()? == 0 {
+                return None;
+            }
+        }
+        Some(format!("http://{host}{suffix}"))
     }
 }
 
@@ -59,13 +54,18 @@ impl RedirectUriValidator for DefaultRedirectUriValidator {
             return false;
         }
 
-        if Self::is_loopback_uri(redirect_uri) {
-            let Some(candidate_no_port) = Self::strip_port(redirect_uri) else {
-                return false;
-            };
+        let Ok(parsed) = Url::parse(redirect_uri) else {
+            return false;
+        };
+        if matches!(
+            parsed.scheme(),
+            "javascript" | "data" | "vbscript" | "blob" | "file"
+        ) {
+            return false;
+        }
+        if let Some(candidate_no_port) = Self::strip_port(redirect_uri) {
             return self.allowed_uris.iter().any(|allowed| {
                 !allowed.contains('#')
-                    && Self::is_loopback_uri(allowed)
                     && Self::strip_port(allowed).as_deref() == Some(candidate_no_port.as_str())
             });
         }

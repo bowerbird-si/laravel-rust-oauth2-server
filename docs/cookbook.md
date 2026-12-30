@@ -1,5 +1,16 @@
 # Cookbook
 
+## Run the Laravel 0.7 example
+
+The [complete application test](../crates/laravel-rust-oauth2-server/tests/adapter.rs) registers the provider, issues a token and calls a protected route in memory. It uses synthetic clients and test keys. Run it from the repository root.
+
+```sh
+cargo test -p laravel-rust-oauth2-server --test adapter service_provider_and_laravel_middleware_end_to_end
+```
+
+Use a shared store across workers. Claim the code or rotating refresh token in a single conditional write before issuing tokens. For example, update a row only where its identifier matches and its consumption timestamp is null. Check the affected row count. Return `true` for exactly one updated row from `consume_auth_code`, `consume_device_code` and `consume_refresh_token`. Propagate storage errors. Revoking the old access token is a separate operation.
+
+
 Task-oriented recipes covering Authorization Code with PKCE, Client Credentials API protection, Device Authorization polling, custom persistence, and PHP Defuse token migration.
 
 ## Recipe 1: SPA Authorization Code + PKCE (`S256`) with refresh rotation

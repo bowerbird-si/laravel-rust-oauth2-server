@@ -90,15 +90,7 @@ pub trait AuthCodeRepository: Send + Sync {
     ///
     /// Returns `Ok(true)` if this call consumed the code for the first time, or `Ok(false)` if
     /// the code was already revoked (indicating replay).
-    fn consume_auth_code<'a>(&'a self, code_id: &'a str) -> RepoFuture<'a, Result<bool, RepositoryError>> {
-        Box::pin(async move {
-            if self.is_auth_code_revoked(code_id).await? {
-                return Ok(false);
-            }
-            self.revoke_auth_code(code_id).await?;
-            Ok(true)
-        })
-    }
+    fn consume_auth_code<'a>(&'a self, code_id: &'a str) -> RepoFuture<'a, Result<bool, RepositoryError>>;
 
     /// Records the access token (and optional refresh token) issued when `code_id` was exchanged,
     /// enabling automatic revocation if `code_id` is later replayed.
@@ -146,15 +138,7 @@ pub trait RefreshTokenRepository: Send + Sync {
     fn consume_refresh_token<'a>(
         &'a self,
         token_id: &'a str,
-    ) -> RepoFuture<'a, Result<bool, RepositoryError>> {
-        Box::pin(async move {
-            if self.is_refresh_token_revoked(token_id).await? {
-                return Ok(false);
-            }
-            self.revoke_refresh_token(token_id).await?;
-            Ok(true)
-        })
-    }
+    ) -> RepoFuture<'a, Result<bool, RepositoryError>>;
 }
 
 /// User credential validation trait corresponding to PHP's `UserRepositoryInterface`.
@@ -171,6 +155,9 @@ pub trait UserRepository: Send + Sync {
 
 /// Device code persistence trait corresponding to PHP's `DeviceCodeRepositoryInterface`.
 pub trait DeviceCodeRepository: Send + Sync {
+    /// Atomically revoke an unused code. Return true only to the first caller.
+    fn consume_device_code<'a>(&'a self, code_id: &'a str) -> RepoFuture<'a, Result<bool, RepositoryError>>;
+
     /// Persists or updates a device code entity.
     fn persist_device_code<'a>(
         &'a self,
@@ -660,6 +647,16 @@ impl InMemoryDeviceCodeRepository {
 }
 
 impl DeviceCodeRepository for InMemoryDeviceCodeRepository {
+    fn consume_device_code<'a>(&'a self, code_id: &'a str) -> RepoFuture<'a, Result<bool, RepositoryError>> {
+        Box::pin(async move {
+            let mut guard = self
+                .revoked
+                .write()
+                .map_err(|_| RepositoryError::Storage("device code repository lock poisoned".to_owned()))?;
+            Ok(guard.insert(code_id.to_owned()))
+        })
+    }
+
     fn persist_device_code<'a>(
         &'a self,
         device_code: &'a DeviceCode,

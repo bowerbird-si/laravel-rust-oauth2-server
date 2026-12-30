@@ -274,12 +274,19 @@ impl GrantType for DeviceCodeGrant {
             }
 
             if entity.user_id.is_none() {
-                let retry_secs = i64::try_from(self.retry_interval).unwrap_or(5);
+                let retry_secs = i64::try_from(entity.interval.max(self.retry_interval)).unwrap_or(5);
                 let polled_too_soon = entity
                     .last_polled_at
                     .is_some_and(|last| last.saturating_add(retry_secs) > now);
 
                 entity.last_polled_at = Some(now);
+                if polled_too_soon {
+                    entity.interval = entity
+                        .interval
+                        .max(self.retry_interval)
+                        .saturating_add(5)
+                        .min(300);
+                }
                 self.device_codes
                     .persist_device_code(&entity)
                     .await
@@ -292,9 +299,24 @@ impl GrantType for DeviceCodeGrant {
             }
 
             if !entity.user_approved {
+                self.device_codes
+                    .revoke_device_code(&entity.id)
+                    .await
+                    .map_err(map_repo_err)?;
                 return Err(OAuthServerError::access_denied(None, None));
             }
 
+            if !self
+                .device_codes
+                .consume_device_code(&entity.id)
+                .await
+                .map_err(map_repo_err)?
+            {
+                return Err(OAuthServerError::invalid_request(
+                    "device_code",
+                    Some("Device code has been revoked"),
+                ));
+            }
             let user_id = entity.user_id.as_deref();
             let finalized = ctx
                 .scopes
@@ -316,11 +338,6 @@ impl GrantType for DeviceCodeGrant {
                     refresh_token: rt.clone(),
                 });
             }
-
-            self.device_codes
-                .revoke_device_code(&entity.id)
-                .await
-                .map_err(map_repo_err)?;
 
             render_bearer_response(access_token, refresh_token, ctx)
         })
